@@ -1,0 +1,1329 @@
+/* =========================================
+   RIHAVO HOSTEL OWNER DASHBOARD
+   PREMIUM BLACK & GOLD GLASS THEME
+========================================= */
+
+.owner-dashboard {
+  --owner-black: #080b09;
+  --owner-dark: #101713;
+  --owner-card: rgba(25, 33, 28, 0.82);
+  --owner-glass: rgba(255, 255, 255, 0.045);
+
+  --owner-gold: #f2b95f;
+  --owner-gold-light: #ffe2a0;
+  --owner-gold-dark: #b98235;
+
+  --owner-white: #f5f5ef;
+  --owner-muted: #a7b1aa;
+  --owner-border: rgba(242, 185, 95, 0.19);
+
+  --owner-green: #36bd8c;
+  --owner-red: #ef7777;
+
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 10% 10%,
+      rgba(184, 132, 54, 0.13),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 90% 65%,
+      rgba(22, 125, 120, 0.13),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #070b09,
+      #101713 55%,
+      #080c0a
+    );
+
+  color: var(--owner-white);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.owner-dashboard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      rgba(242, 185, 95, 0.15) 1px,
+      transparent 1px
+    );
+
+  background-size: 38px 38px;
+  opacity: 0.13;
+}
+
+/* =========================================
+   OWNER HEADER
+========================================= */
+
+.owner-header {
+  position: relative;
+  z-index: 10;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  padding: 19px max(5%, calc((100% - 1200px) / 2));
+
+  background: rgba(8, 14, 11, 0.88);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  color: var(--owner-white);
+
+  border-bottom: 1px solid var(--owner-border);
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.25);
+
+  animation: ownerHeaderReveal 0.7s ease both;
+}
+
+.owner-brand h2 {
+  margin: 0;
+
+  color: var(--owner-gold-light);
+
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.owner-brand h2 span {
+  color: var(--owner-gold);
+}
+
+.owner-brand > span {
+  display: block;
+
+  margin-top: 5px;
+
+  font-size: 12px;
+  color: #aebbb2;
+  letter-spacing: 0.5px;
+}
+
+.owner-header-label {
+  color: var(--owner-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.owner-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.owner-header-actions button {
+  border: 1px solid var(--owner-border);
+  border-radius: 9px;
+
+  padding: 11px 20px;
+
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d69a42
+  );
+
+  color: #21180c;
+
+  font-weight: 800;
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.owner-header-actions button:hover {
+  transform: translateY(-3px);
+
+  background: linear-gradient(
+    135deg,
+    #ffe2a0,
+    #eab253
+  );
+
+  box-shadow:
+    0 8px 22px rgba(242, 185, 95, 0.23);
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.owner-content {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  max-width: 1200px;
+
+  margin: 0 auto;
+
+  padding: 35px 22px 65px;
+
+  animation: ownerContentReveal 0.8s ease both;
+}
+
+/* =========================================
+   OWNER WELCOME SECTION
+========================================= */
+
+.owner-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 20px;
+  flex-wrap: wrap;
+
+  margin-bottom: 25px;
+}
+
+.owner-eyebrow {
+  color: var(--owner-gold);
+
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+}
+
+.owner-welcome h1 {
+  margin: 9px 0;
+
+  color: var(--owner-gold-light);
+
+  font-size: clamp(25px, 4vw, 34px);
+  font-weight: 850;
+}
+
+.owner-welcome p,
+.owner-section-heading p {
+  color: var(--owner-muted);
+
+  margin: 6px 0;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.owner-add-shortcut,
+.owner-submit-btn {
+  border: 1px solid rgba(242, 185, 95, 0.35);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d69a42
+  );
+
+  color: #21180c;
+
+  padding: 12px 21px;
+
+  font-weight: 850;
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.owner-add-shortcut:hover,
+.owner-submit-btn:hover {
+  background: linear-gradient(
+    135deg,
+    #ffe2a0,
+    #eab253
+  );
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 9px 22px rgba(242, 185, 95, 0.2);
+}
+
+.owner-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================
+   ALERT MESSAGES
+========================================= */
+
+.owner-alert {
+  padding: 14px 17px;
+  border-radius: 11px;
+
+  margin: 17px 0;
+
+  background: rgba(54, 189, 140, 0.12);
+
+  color: #8be8bf;
+
+  border: 1px solid rgba(54, 189, 140, 0.28);
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  animation: ownerContentReveal 0.4s ease both;
+}
+
+.owner-alert.error {
+  background: rgba(239, 119, 119, 0.12);
+
+  color: #ffaaaa;
+
+  border-color: rgba(239, 119, 119, 0.32);
+}
+
+/* =========================================
+   OWNER NAVIGATION
+========================================= */
+
+.owner-navigation {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  padding: 10px;
+
+  margin: 22px 0;
+
+  background: rgba(18, 26, 22, 0.84);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border: 1px solid var(--owner-border);
+  border-radius: 15px;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.owner-navigation button,
+.owner-booking-filters button {
+  border: 1px solid transparent;
+
+  background: transparent;
+
+  padding: 11px 17px;
+
+  border-radius: 9px;
+
+  color: #b4bfb7;
+
+  font-size: 13px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition:
+    color 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.owner-navigation button:hover,
+.owner-booking-filters button:hover {
+  color: var(--owner-gold-light);
+
+  background: rgba(242, 185, 95, 0.09);
+
+  border-color: rgba(242, 185, 95, 0.2);
+}
+
+.owner-navigation button.active,
+.owner-booking-filters button.active {
+  background: linear-gradient(
+    135deg,
+    rgba(242, 185, 95, 0.2),
+    rgba(217, 154, 61, 0.1)
+  );
+
+  color: var(--owner-gold-light);
+
+  border-color: rgba(242, 185, 95, 0.42);
+
+  box-shadow:
+    0 4px 14px rgba(242, 185, 95, 0.07);
+}
+
+/* =========================================
+   GLASS PANELS
+========================================= */
+
+.owner-stat-card,
+.owner-capacity-panel,
+.owner-section,
+.owner-overview-section,
+.owner-form-card {
+  position: relative;
+  overflow: hidden;
+
+  background: var(--owner-card);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border: 1px solid var(--owner-border);
+  border-radius: 17px;
+
+  padding: 22px;
+
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+.owner-section,
+.owner-overview-section {
+  margin-top: 23px;
+}
+
+.owner-form-card {
+  padding: 25px;
+}
+
+/* =========================================
+   STATISTICS GRID
+========================================= */
+
+.owner-stats-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 16px;
+
+  margin: 25px 0;
+}
+
+.owner-stat-card {
+  min-width: 0;
+
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.owner-stat-card:hover {
+  transform: translateY(-6px);
+
+  border-color: rgba(242, 185, 95, 0.5);
+
+  box-shadow:
+    0 16px 35px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(242, 185, 95, 0.05);
+}
+
+.owner-stat-card::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  height: 2px;
+  width: 100%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--owner-gold),
+    transparent
+  );
+
+  opacity: 0.75;
+}
+
+.owner-stat-card span,
+.owner-capacity-panel span {
+  display: block;
+
+  color: var(--owner-muted);
+
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.owner-stat-card strong {
+  display: block;
+
+  font-size: clamp(25px, 3vw, 32px);
+
+  margin: 11px 0;
+
+  color: var(--owner-gold-light);
+
+  font-weight: 900;
+}
+
+.owner-stat-card small {
+  color: #9aa69d;
+  font-size: 12px;
+}
+
+/* =========================================
+   CAPACITY PANEL
+========================================= */
+
+.owner-capacity-panel {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+
+  gap: 20px;
+  flex-wrap: wrap;
+
+  margin: 19px 0;
+
+  background:
+    linear-gradient(
+      115deg,
+      rgba(242, 185, 95, 0.09),
+      rgba(22, 125, 120, 0.08)
+    ),
+    var(--owner-card);
+}
+
+.owner-capacity-panel strong {
+  display: block;
+
+  font-size: 25px;
+  margin-top: 8px;
+
+  color: var(--owner-gold-light);
+
+  font-weight: 900;
+}
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.owner-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 15px;
+  flex-wrap: wrap;
+
+  margin-bottom: 20px;
+}
+
+.owner-section-heading h2,
+.owner-room-list > h3 {
+  margin: 0 0 7px;
+
+  color: var(--owner-gold-light);
+
+  font-size: 21px;
+  font-weight: 850;
+}
+
+.owner-section-heading button,
+.secondary-btn {
+  border: 1px solid var(--owner-border);
+
+  background: rgba(255, 255, 255, 0.045);
+
+  color: var(--owner-gold-light);
+
+  border-radius: 9px;
+
+  padding: 10px 15px;
+
+  font-weight: 750;
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.owner-section-heading button:hover,
+.secondary-btn:hover {
+  background: rgba(242, 185, 95, 0.13);
+
+  border-color: var(--owner-gold);
+
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   HOSTEL LISTING GRID
+========================================= */
+
+.owner-listing-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 17px;
+}
+
+.owner-listing-card,
+.owner-booking-card,
+.owner-room-card {
+  min-width: 0;
+
+  background: var(--owner-card);
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+
+  padding: 19px;
+
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.19);
+
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.owner-listing-card:hover,
+.owner-booking-card:hover,
+.owner-room-card:hover {
+  transform: translateY(-5px);
+
+  border-color: rgba(242, 185, 95, 0.42);
+
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.3);
+}
+
+.owner-listing-card h3,
+.owner-booking-card h3 {
+  margin: 0;
+
+  color: var(--owner-gold-light);
+
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.owner-listing-card p {
+  color: var(--owner-muted);
+
+  margin: 9px 0;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.owner-listing-top,
+.owner-booking-heading,
+.owner-room-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.owner-listing-info {
+  display: grid;
+  gap: 10px;
+
+  margin: 17px 0;
+
+  color: var(--owner-muted);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.owner-listing-info strong {
+  color: var(--owner-gold-light);
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.status-badge,
+.bed-status {
+  display: inline-block;
+
+  border-radius: 30px;
+
+  padding: 6px 11px;
+
+  font-size: 11px;
+  font-weight: 850;
+
+  text-transform: capitalize;
+
+  white-space: nowrap;
+
+  background: rgba(148, 163, 184, 0.13);
+  color: #c6d0d6;
+
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.status-approved,
+.bed-available {
+  background: rgba(54, 189, 140, 0.14);
+
+  color: #75e5b8;
+
+  border-color: rgba(54, 189, 140, 0.3);
+}
+
+.status-pending,
+.bed-reserved {
+  background: rgba(242, 185, 95, 0.14);
+
+  color: #ffd98c;
+
+  border-color: rgba(242, 185, 95, 0.3);
+}
+
+.status-rejected,
+.status-cancelled {
+  background: rgba(239, 119, 119, 0.13);
+
+  color: #ffaaaa;
+
+  border-color: rgba(239, 119, 119, 0.3);
+}
+
+.bed-occupied {
+  background: rgba(96, 165, 250, 0.14);
+
+  color: #93c5fd;
+
+  border-color: rgba(96, 165, 250, 0.3);
+}
+
+.bed-maintenance {
+  background: rgba(167, 139, 250, 0.14);
+
+  color: #c4b5fd;
+
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+/* =========================================
+   OWNER CARD ACTIONS
+========================================= */
+
+.owner-card-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+
+  margin-top: 15px;
+}
+
+.delete-hostel-btn,
+.reject-booking-btn {
+  border: 1px solid rgba(239, 119, 119, 0.3);
+
+  border-radius: 9px;
+
+  padding: 10px 14px;
+
+  background: rgba(239, 119, 119, 0.12);
+
+  color: #ffaaaa;
+
+  font-weight: 800;
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.delete-hostel-btn:hover,
+.reject-booking-btn:hover {
+  background: #9f343b;
+  color: white;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 7px 18px rgba(239, 68, 68, 0.15);
+}
+
+.delete-hostel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   FILTER INPUTS
+========================================= */
+
+.owner-filter-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  margin: 18px 0;
+}
+
+.owner-filter-bar input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.owner-filter-bar input,
+.owner-filter-bar select,
+.owner-field input,
+.owner-field select,
+.owner-field textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--owner-border);
+  border-radius: 9px;
+
+  padding: 12px 13px;
+
+  background: rgba(255, 255, 255, 0.055);
+
+  color: var(--owner-white);
+
+  font: inherit;
+
+  outline: none;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.owner-filter-bar input:focus,
+.owner-filter-bar select:focus,
+.owner-field input:focus,
+.owner-field select:focus,
+.owner-field textarea:focus {
+  border-color: var(--owner-gold);
+
+  background: rgba(255, 255, 255, 0.085);
+
+  box-shadow:
+    0 0 0 3px rgba(242, 185, 95, 0.1);
+}
+
+.owner-dashboard input::placeholder,
+.owner-dashboard textarea::placeholder {
+  color: #8e9b92;
+}
+
+.owner-dashboard select option {
+  background: #111713;
+  color: white;
+}
+
+.owner-field textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+/* =========================================
+   HOSTEL FORM
+========================================= */
+
+.owner-form-card {
+  padding: 25px;
+}
+
+.owner-form-card h2,
+.owner-form-card h3 {
+  color: var(--owner-gold-light);
+}
+
+.owner-form-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 17px;
+}
+
+.owner-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.owner-field label {
+  font-size: 13px;
+  font-weight: 750;
+
+  color: #d7ded7;
+}
+
+.owner-field small,
+.owner-form-note {
+  font-size: 12px;
+  color: #9aa69d;
+  line-height: 1.6;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.owner-submit-btn {
+  margin-top: 20px;
+}
+
+/* =========================================
+   BOOKING FILTERS
+========================================= */
+
+.owner-booking-filters {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+
+  margin: 16px 0;
+}
+
+/* =========================================
+   BOOKINGS LIST
+========================================= */
+
+.owner-bookings-list {
+  display: grid;
+  gap: 15px;
+}
+
+.owner-booking-heading small {
+  color: #9aa69d;
+  font-size: 11px;
+
+  word-break: break-all;
+}
+
+.owner-booking-details {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 5px 20px;
+
+  margin: 17px 0;
+}
+
+.owner-booking-details p {
+  margin: 6px 0;
+
+  color: #b8c3ba;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.owner-booking-details strong {
+  color: var(--owner-gold-light);
+}
+
+.booking-action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  margin-top: 15px;
+}
+
+.approve-booking-btn {
+  border: 1px solid rgba(54, 189, 140, 0.35);
+
+  border-radius: 9px;
+
+  padding: 10px 15px;
+
+  background: rgba(54, 189, 140, 0.14);
+
+  color: #75e5b8;
+
+  font-weight: 800;
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.approve-booking-btn:hover {
+  background: #187449;
+  color: white;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 7px 18px rgba(54, 189, 140, 0.15);
+}
+
+.booking-action-buttons button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.owner-empty {
+  padding: 30px;
+
+  text-align: center;
+
+  color: #a7b1aa;
+
+  background: rgba(255, 255, 255, 0.035);
+
+  border: 1px dashed rgba(242, 185, 95, 0.25);
+
+  border-radius: 12px;
+
+  line-height: 1.7;
+}
+
+/* =========================================
+   ROOM MANAGEMENT
+========================================= */
+
+.owner-room-form {
+  border-top: 1px solid var(--owner-border);
+
+  margin-top: 23px;
+  padding-top: 20px;
+}
+
+.owner-room-form h3 {
+  margin-top: 0;
+
+  color: var(--owner-gold-light);
+}
+
+.owner-room-list {
+  margin-top: 25px;
+}
+
+.owner-room-list > h3 {
+  color: var(--owner-gold-light);
+}
+
+.owner-room-card {
+  margin: 15px 0;
+}
+
+.owner-room-heading p {
+  margin: 7px 0;
+
+  color: var(--owner-muted);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   BED MANAGEMENT GRID
+========================================= */
+
+.owner-bed-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fill, minmax(145px, 1fr));
+
+  gap: 11px;
+
+  margin-top: 17px;
+}
+
+.owner-bed-card {
+  min-width: 0;
+
+  background: rgba(255, 255, 255, 0.035);
+
+  border: 1px solid var(--owner-border);
+
+  border-radius: 11px;
+
+  padding: 13px;
+
+  display: grid;
+  gap: 11px;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.owner-bed-card:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(242, 185, 95, 0.45);
+
+  background: rgba(242, 185, 95, 0.05);
+}
+
+.owner-bed-card > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.owner-bed-card small {
+  color: #a7b1aa;
+  line-height: 1.5;
+}
+
+.owner-bed-card .secondary-btn {
+  font-size: 11px;
+  padding: 8px 10px;
+}
+
+/* =========================================
+   COMMON BUTTON INTERACTIONS
+========================================= */
+
+.owner-dashboard button:focus-visible,
+.owner-dashboard input:focus-visible,
+.owner-dashboard select:focus-visible,
+.owner-dashboard textarea:focus-visible {
+  outline: 2px solid var(--owner-gold-light);
+  outline-offset: 3px;
+}
+
+.owner-dashboard button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes ownerHeaderReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-13px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ownerContentReveal {
+  from {
+    opacity: 0;
+    transform: translateY(17px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 850px) {
+
+  .owner-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-content {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+
+  .owner-header {
+    padding: 16px 18px;
+  }
+
+  .owner-header-label {
+    display: none;
+  }
+
+  .owner-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .owner-header-actions button {
+    flex: 1;
+  }
+
+  .owner-content {
+    padding: 23px 14px 42px;
+  }
+
+  .owner-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .owner-welcome h1 {
+    font-size: 25px;
+  }
+
+  .owner-add-shortcut {
+    width: 100%;
+  }
+
+  .owner-stats-grid,
+  .owner-listing-grid,
+  .owner-form-grid,
+  .owner-booking-details {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-capacity-panel {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 17px;
+  }
+
+  .owner-filter-bar {
+    flex-direction: column;
+  }
+
+  .owner-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .owner-room-heading {
+    flex-direction: column;
+  }
+
+  .owner-section,
+  .owner-overview-section {
+    padding: 18px;
+  }
+
+  .owner-form-card {
+    padding: 18px;
+  }
+
+  .owner-navigation {
+    gap: 6px;
+  }
+
+  .owner-navigation button,
+  .owner-booking-filters button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .booking-action-buttons {
+    flex-direction: column;
+  }
+
+  .booking-action-buttons button {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+
+  .owner-brand h2 {
+    font-size: 23px;
+  }
+
+  .owner-content {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .owner-stat-card {
+    padding: 18px;
+  }
+
+  .owner-stat-card strong {
+    font-size: 27px;
+  }
+
+  .owner-bed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY: REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .owner-dashboard *,
+  .owner-dashboard *::before,
+  .owner-dashboard *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

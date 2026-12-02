@@ -1,0 +1,972 @@
+/* =========================================
+   RIHAVO HOME PAGE
+   LUXURY BLACK & GOLD GLASSMORPHISM
+========================================= */
+
+.rihavo-home {
+  --home-black: #080b09;
+  --home-dark: #101713;
+  --home-glass: rgba(255, 255, 255, 0.055);
+  --home-glass-strong: rgba(20, 28, 23, 0.82);
+
+  --home-gold: #f2b95f;
+  --home-gold-light: #ffe2a0;
+  --home-gold-dark: #bd8538;
+
+  --home-text: #f5f5ef;
+  --home-muted: #abb5ad;
+  --home-border: rgba(242, 185, 95, 0.2);
+
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+
+  color: var(--home-text);
+  background:
+    radial-gradient(
+      ellipse at 10% 10%,
+      rgba(184, 132, 54, 0.12),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 90% 55%,
+      rgba(22, 125, 120, 0.13),
+      transparent 36%
+    ),
+    var(--home-black);
+
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.rihavo-home,
+.rihavo-home * {
+  box-sizing: border-box;
+}
+
+.rihavo-home a {
+  transition: color 0.25s ease;
+}
+
+.rihavo-home button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.rihavo-home button:focus-visible,
+.rihavo-home a:focus-visible,
+.rihavo-home input:focus-visible {
+  outline: 2px solid var(--home-gold-light);
+  outline-offset: 4px;
+}
+
+/* =========================================
+   PREMIUM GLASS NAVBAR
+========================================= */
+
+.home-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  min-height: 78px;
+  height: auto;
+
+  padding: 14px 7%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+
+  background: rgba(8, 13, 10, 0.86);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  border-bottom: 1px solid var(--home-border);
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.25);
+
+  animation: homeNavbarReveal 0.8s ease both;
+}
+
+.home-navbar h2,
+.home-footer h2 {
+  margin: 0;
+
+  color: var(--home-gold-light);
+
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+
+  transition: transform 0.3s ease;
+}
+
+.home-navbar h2:hover {
+  transform: translateY(-2px);
+}
+
+.home-navbar h2 span {
+  color: var(--home-gold);
+}
+
+.home-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.home-nav-links a {
+  position: relative;
+
+  text-decoration: none;
+
+  color: #d2d9d3;
+
+  font-size: 14px;
+  font-weight: 650;
+
+  transition: color 0.25s ease;
+}
+
+.home-nav-links a::after {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+
+  width: 0;
+  height: 2px;
+
+  background: var(--home-gold);
+
+  box-shadow: 0 0 10px rgba(242, 185, 95, 0.35);
+
+  transition: width 0.3s ease;
+}
+
+.home-nav-links a:hover {
+  color: var(--home-gold-light);
+}
+
+.home-nav-links a:hover::after {
+  width: 100%;
+}
+
+/* =========================================
+   NAVBAR BUTTONS
+========================================= */
+
+.home-navbar button,
+.hero-search button {
+  border: 1px solid rgba(242, 185, 95, 0.4);
+
+  padding: 12px 23px;
+
+  border-radius: 9px;
+
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d39a43
+  );
+
+  color: #21180c;
+
+  font-size: 13px;
+  font-weight: 850;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.home-navbar button:hover,
+.hero-search button:hover {
+  transform: translateY(-3px);
+
+  background: linear-gradient(
+    135deg,
+    #ffe2a0,
+    #eab253
+  );
+
+  box-shadow:
+    0 8px 22px rgba(242, 185, 95, 0.23);
+}
+
+/* =========================================
+   LUXURY HERO SECTION
+========================================= */
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  min-height: 540px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 85px 8%;
+
+  background:
+    radial-gradient(
+      circle at 75% 15%,
+      rgba(242, 185, 95, 0.13),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 10% 90%,
+      rgba(22, 125, 120, 0.18),
+      transparent 35%
+    ),
+    linear-gradient(
+      120deg,
+      #071c16,
+      #102d24 55%,
+      #123e35
+    );
+
+  border-bottom: 1px solid rgba(242, 185, 95, 0.13);
+}
+
+/* Golden background particles */
+
+.home-hero::before {
+  content: "";
+
+  position: absolute;
+  inset: -50%;
+
+  z-index: -1;
+
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      rgba(255, 226, 160, 0.23) 1px,
+      transparent 1.5px
+    );
+
+  background-size: 42px 42px;
+
+  opacity: 0.22;
+
+  animation: homeParticles 35s linear infinite;
+}
+
+/* Decorative golden circle */
+
+.home-hero::after {
+  content: "";
+
+  position: absolute;
+
+  z-index: -1;
+
+  width: 430px;
+  height: 430px;
+
+  right: -155px;
+  top: -170px;
+
+  border: 1px solid rgba(242, 185, 95, 0.23);
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 35px rgba(242, 185, 95, 0.025),
+    0 0 0 75px rgba(242, 185, 95, 0.018);
+
+  animation: homeOrbit 24s linear infinite;
+}
+
+/* =========================================
+   HERO CONTENT
+========================================= */
+
+.rihavo-home .hero-content {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 760px;
+
+  animation: homeHeroReveal 1s ease both;
+}
+
+.hero-tag {
+  display: inline-block;
+
+  color: var(--home-gold-light);
+
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 2.5px;
+
+  text-transform: uppercase;
+
+  padding: 9px 15px;
+
+  border: 1px solid rgba(242, 185, 95, 0.32);
+
+  background: rgba(242, 185, 95, 0.08);
+
+  border-radius: 30px;
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.rihavo-home .hero-content h1 {
+  margin: 23px 0;
+
+  color: #ffffff;
+
+  font-size: clamp(36px, 5vw, 60px);
+
+  line-height: 1.14;
+  font-weight: 900;
+
+  letter-spacing: -1.3px;
+}
+
+.rihavo-home .hero-content h1 span {
+  color: var(--home-gold-light);
+
+  background: linear-gradient(
+    100deg,
+    #fff0c4,
+    #f2b95f,
+    #d69a42
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  -webkit-text-fill-color: transparent;
+
+  background-size: 200% auto;
+
+  animation: homeGoldShine 7s linear infinite;
+}
+
+.rihavo-home .hero-content > p {
+  max-width: 650px;
+
+  color: #c0cdc3;
+
+  font-size: 17px;
+  line-height: 1.85;
+
+  margin: 0;
+}
+
+/* =========================================
+   GLASS SEARCH BOX
+========================================= */
+
+.hero-search {
+  display: flex;
+  gap: 10px;
+
+  margin-top: 32px;
+
+  padding: 12px;
+
+  border-radius: 15px;
+
+  background: rgba(255, 255, 255, 0.09);
+
+  border: 1px solid rgba(255, 255, 255, 0.17);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  animation: homeSearchReveal 1s 0.25s ease both;
+}
+
+.hero-search input {
+  flex: 1;
+  min-width: 0;
+
+  border: 1px solid transparent;
+
+  outline: none;
+
+  padding: 14px 15px;
+
+  border-radius: 9px;
+
+  font-size: 14px;
+
+  color: var(--home-text);
+
+  background: rgba(0, 0, 0, 0.23);
+
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.hero-search input::placeholder {
+  color: #aab7ae;
+}
+
+.hero-search input:focus {
+  border-color: var(--home-gold);
+
+  background: rgba(0, 0, 0, 0.4);
+
+  box-shadow:
+    0 0 0 3px rgba(242, 185, 95, 0.1);
+}
+
+.hero-search button {
+  white-space: nowrap;
+}
+
+/* =========================================
+   GENERAL HOME SECTIONS
+========================================= */
+
+.home-section {
+  position: relative;
+
+  padding: 78px 8%;
+
+  background: transparent;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.section-heading h2 {
+  color: var(--home-gold-light);
+
+  font-size: clamp(25px, 3vw, 34px);
+
+  font-weight: 850;
+
+  margin-bottom: 12px;
+}
+
+.section-heading p {
+  color: var(--home-muted);
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   GLASS CARD GRIDS
+========================================= */
+
+.city-grid,
+.feature-grid,
+.service-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(210px, 1fr));
+
+  gap: 22px;
+}
+
+/* =========================================
+   CITY / FEATURE / SERVICE CARDS
+========================================= */
+
+.city-card,
+.feature-card,
+.service-card {
+  position: relative;
+  overflow: hidden;
+
+  min-width: 0;
+
+  padding: 29px 22px;
+
+  border: 1px solid var(--home-border);
+
+  border-radius: 17px;
+
+  text-align: center;
+
+  background: var(--home-glass);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    background 0.35s ease;
+
+  animation: homeCardReveal 0.7s ease both;
+}
+
+/* Gold top line */
+
+.city-card::before,
+.feature-card::before,
+.service-card::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--home-gold),
+    transparent
+  );
+
+  transform: scaleX(0);
+
+  transform-origin: left;
+
+  transition: transform 0.4s ease;
+}
+
+.city-card:hover,
+.feature-card:hover,
+.service-card:hover {
+  transform: translateY(-8px);
+
+  border-color: rgba(242, 185, 95, 0.5);
+
+  background: rgba(31, 42, 35, 0.85);
+
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.31),
+    0 0 20px rgba(242, 185, 95, 0.05);
+}
+
+.city-card:hover::before,
+.feature-card:hover::before,
+.service-card:hover::before {
+  transform: scaleX(1);
+}
+
+/* Icons */
+
+.city-card span,
+.feature-card span,
+.service-card span {
+  display: inline-block;
+
+  font-size: 39px;
+
+  margin-bottom: 13px;
+
+  transition: transform 0.3s ease;
+}
+
+.city-card:hover span,
+.feature-card:hover span,
+.service-card:hover span {
+  transform: translateY(-4px) scale(1.08);
+}
+
+/* Card headings */
+
+.city-card h3,
+.feature-card h3,
+.service-card h3 {
+  color: var(--home-gold-light);
+
+  font-size: 18px;
+
+  font-weight: 800;
+
+  margin: 8px 0 12px;
+}
+
+/* Card descriptions */
+
+.city-card p,
+.feature-card p,
+.service-card p {
+  color: var(--home-muted);
+
+  line-height: 1.7;
+
+  font-size: 13px;
+}
+
+/* =========================================
+   WHY SECTION
+========================================= */
+
+.why-section {
+  background:
+    radial-gradient(
+      circle at 0% 50%,
+      rgba(242, 185, 95, 0.075),
+      transparent 35%
+    ),
+    #0b100d;
+
+  border-top: 1px solid rgba(242, 185, 95, 0.1);
+
+  border-bottom: 1px solid rgba(242, 185, 95, 0.1);
+}
+
+/* =========================================
+   HOW IT WORKS SECTION
+========================================= */
+
+.how-section {
+  background:
+    radial-gradient(
+      circle at 100% 0,
+      rgba(22, 125, 120, 0.12),
+      transparent 38%
+    ),
+    #0e1712;
+}
+
+.steps-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(200px, 1fr));
+
+  gap: 25px;
+
+  text-align: center;
+}
+
+.steps-grid > div {
+  padding: 25px 18px;
+
+  border: 1px solid var(--home-border);
+
+  border-radius: 15px;
+
+  background: rgba(255, 255, 255, 0.035);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.steps-grid > div:hover {
+  transform: translateY(-6px);
+
+  border-color: rgba(242, 185, 95, 0.48);
+
+  background: rgba(242, 185, 95, 0.055);
+}
+
+.steps-grid span {
+  display: inline-block;
+
+  font-size: 35px;
+
+  font-weight: 900;
+
+  color: var(--home-gold);
+
+  margin-bottom: 13px;
+}
+
+.steps-grid h3 {
+  color: var(--home-gold-light);
+
+  margin-bottom: 10px;
+}
+
+.steps-grid p {
+  color: var(--home-muted);
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   HOME FOOTER
+========================================= */
+
+.home-footer {
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 0,
+      rgba(22, 125, 120, 0.18),
+      transparent 48%
+    ),
+    linear-gradient(
+      135deg,
+      #060a08,
+      #111914
+    );
+
+  color: white;
+
+  text-align: center;
+
+  padding: 48px 20px 38px;
+
+  border-top: 1px solid var(--home-border);
+}
+
+.home-footer h2 {
+  color: var(--home-gold-light);
+
+  font-size: 30px;
+  font-weight: 900;
+
+  letter-spacing: 2px;
+
+  margin-bottom: 15px;
+}
+
+.home-footer p {
+  color: #b8c3ba;
+
+  font-size: 13px;
+
+  line-height: 1.8;
+}
+
+/* =========================================
+   ANIMATION KEYFRAMES
+========================================= */
+
+@keyframes homeNavbarReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes homeHeroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes homeSearchReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes homeCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(17px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes homeGoldShine {
+  from {
+    background-position: 200% center;
+  }
+
+  to {
+    background-position: -200% center;
+  }
+}
+
+@keyframes homeParticles {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(42px, 42px);
+  }
+}
+
+@keyframes homeOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 900px) {
+
+  .home-navbar {
+    padding: 14px 4%;
+  }
+
+  .home-nav-links {
+    gap: 16px;
+  }
+
+  .home-hero {
+    min-height: 500px;
+    padding: 65px 6%;
+  }
+
+  .home-section {
+    padding: 65px 6%;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 768px) {
+
+  .home-navbar {
+    min-height: auto;
+
+    padding: 18px 20px;
+
+    gap: 17px;
+
+    flex-wrap: wrap;
+  }
+
+  .home-navbar h2 {
+    font-size: 25px;
+  }
+
+  .home-nav-links {
+    order: 3;
+
+    width: 100%;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 15px 21px;
+  }
+
+  .home-nav-links a {
+    font-size: 13px;
+  }
+
+  .home-hero {
+    min-height: 500px;
+
+    padding: 65px 22px;
+  }
+
+  .rihavo-home .hero-content h1 {
+    font-size: clamp(32px, 8vw, 43px);
+  }
+
+  .rihavo-home .hero-content > p {
+    font-size: 14px;
+  }
+
+  .hero-search {
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .hero-search input,
+  .hero-search button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .home-section {
+    padding: 50px 20px;
+  }
+
+  .section-heading h2 {
+    font-size: 26px;
+  }
+
+  .city-grid,
+  .feature-grid,
+  .service-grid,
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .city-card,
+  .feature-card,
+  .service-card {
+    padding: 27px 20px;
+  }
+
+  .home-footer {
+    padding: 40px 18px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .rihavo-home *,
+  .rihavo-home *::before,
+  .rihavo-home *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+  }
+}

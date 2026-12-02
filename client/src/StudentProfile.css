@@ -1,0 +1,908 @@
+/* =========================================
+   RIHAVO STUDENT PROFILE
+   PREMIUM BLACK & GOLD GLASSMORPHISM
+========================================= */
+
+.student-profile-page {
+  --sp-black: #080b09;
+  --sp-dark: #101713;
+  --sp-glass: rgba(25, 34, 28, 0.84);
+
+  --sp-gold: #f2b95f;
+  --sp-gold-light: #ffe2a0;
+
+  --sp-white: #f5f5ef;
+  --sp-muted: #a7b1aa;
+  --sp-border: rgba(242, 185, 95, 0.2);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  width: 100%;
+  max-width: 1150px;
+
+  margin: 0 auto 35px;
+
+  padding: 10px;
+
+  color: var(--sp-white);
+
+  background:
+    radial-gradient(
+      ellipse at 12% 10%,
+      rgba(184, 132, 54, 0.12),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 90% 70%,
+      rgba(22, 125, 120, 0.13),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #080c09,
+      #101713 55%,
+      #080c0a
+    );
+
+  font-family: "Segoe UI", Arial, sans-serif;
+
+  border-radius: 18px;
+}
+
+.student-profile-page * {
+  box-sizing: border-box;
+}
+
+.student-profile-page::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      rgba(242, 185, 95, 0.13) 1px,
+      transparent 1px
+    );
+
+  background-size: 38px 38px;
+
+  opacity: 0.15;
+}
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.sp-loading {
+  padding: 50px 20px;
+
+  text-align: center;
+
+  color: var(--sp-gold-light);
+
+  font-weight: 750;
+  font-size: 15px;
+
+  animation: spFadeIn 0.5s ease both;
+}
+
+/* =========================================
+   PROFILE LAYOUT
+========================================= */
+
+.sp-profile-layout {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+
+  grid-template-columns:
+    290px minmax(0, 1fr);
+
+  gap: 22px;
+
+  align-items: start;
+}
+
+/* =========================================
+   GLASS PROFILE CARDS
+========================================= */
+
+.sp-sidebar-card,
+.sp-details-card {
+  position: relative;
+  overflow: hidden;
+
+  background: var(--sp-glass);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border: 1px solid var(--sp-border);
+
+  border-radius: 19px;
+
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sp-sidebar-card:hover,
+.sp-details-card:hover {
+  border-color: rgba(242, 185, 95, 0.35);
+
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.34),
+    0 0 20px rgba(242, 185, 95, 0.04);
+}
+
+/* =========================================
+   SIDEBAR PROFILE CARD
+========================================= */
+
+.sp-sidebar-card {
+  padding: 29px 22px;
+
+  text-align: center;
+
+  animation: spCardReveal 0.7s ease both;
+}
+
+.sp-sidebar-card::before,
+.sp-details-card::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 10%;
+
+  width: 80%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--sp-gold),
+    transparent
+  );
+}
+
+/* =========================================
+   PROFILE AVATAR
+========================================= */
+
+.sp-avatar {
+  position: relative;
+
+  width: 112px;
+  height: 112px;
+
+  margin: 0 auto 18px;
+
+  border-radius: 50%;
+  overflow: hidden;
+
+  display: grid;
+  place-items: center;
+
+  background:
+    linear-gradient(
+      135deg,
+      #1c4235,
+      #10231b
+    );
+
+  border: 4px solid rgba(242, 185, 95, 0.8);
+
+  box-shadow:
+    0 0 0 5px rgba(242, 185, 95, 0.1),
+    0 0 25px rgba(242, 185, 95, 0.14);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sp-avatar:hover {
+  transform: scale(1.045);
+
+  box-shadow:
+    0 0 0 6px rgba(242, 185, 95, 0.13),
+    0 0 32px rgba(242, 185, 95, 0.25);
+}
+
+.sp-avatar img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.sp-avatar span {
+  color: var(--sp-gold-light);
+
+  font-size: 36px;
+  font-weight: 900;
+}
+
+/* =========================================
+   STUDENT NAME AND EMAIL
+========================================= */
+
+.sp-sidebar-card h3 {
+  margin: 0 0 8px;
+
+  color: var(--sp-gold-light);
+
+  font-size: 21px;
+  font-weight: 850;
+
+  overflow-wrap: anywhere;
+}
+
+.sp-email {
+  margin: 0;
+
+  color: var(--sp-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   ROLE BADGE
+========================================= */
+
+.sp-role-badge {
+  display: inline-block;
+
+  margin-top: 14px;
+
+  padding: 7px 14px;
+
+  border-radius: 30px;
+
+  background: rgba(242, 185, 95, 0.13);
+
+  border: 1px solid rgba(242, 185, 95, 0.35);
+
+  color: var(--sp-gold-light);
+
+  font-size: 11px;
+  font-weight: 850;
+
+  text-transform: capitalize;
+
+  letter-spacing: 0.5px;
+}
+
+/* =========================================
+   SIDEBAR DIVIDER
+========================================= */
+
+.sp-sidebar-divider {
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(242, 185, 95, 0.35),
+    transparent
+  );
+
+  margin: 24px 0;
+}
+
+/* =========================================
+   SIDEBAR INFORMATION
+========================================= */
+
+.sp-sidebar-info {
+  text-align: left;
+
+  margin-bottom: 18px;
+}
+
+.sp-sidebar-info span,
+.sp-info-item span {
+  display: block;
+
+  color: var(--sp-muted);
+
+  font-size: 12px;
+
+  margin-bottom: 7px;
+}
+
+.sp-sidebar-info strong {
+  display: block;
+
+  color: var(--sp-gold-light);
+
+  font-size: 14px;
+
+  overflow-wrap: anywhere;
+
+  text-transform: capitalize;
+
+  font-weight: 750;
+}
+
+/* =========================================
+   EDIT PROFILE BUTTON
+========================================= */
+
+.sp-edit-button,
+.sp-save-button {
+  border: 1px solid rgba(242, 185, 95, 0.4);
+
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d39a43
+  );
+
+  color: #21180c;
+
+  font-weight: 850;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.sp-edit-button {
+  width: 100%;
+  min-height: 46px;
+
+  margin-top: 9px;
+
+  padding: 12px 18px;
+}
+
+.sp-edit-button:hover,
+.sp-save-button:hover {
+  background: linear-gradient(
+    135deg,
+    #ffe2a0,
+    #eab253
+  );
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 20px rgba(242, 185, 95, 0.2);
+}
+
+/* =========================================
+   PROFILE DETAILS CARD
+========================================= */
+
+.sp-details-card {
+  padding: 28px;
+
+  min-width: 0;
+
+  animation: spCardReveal 0.8s 0.1s ease both;
+}
+
+/* =========================================
+   DETAILS HEADER
+========================================= */
+
+.sp-details-header {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  flex-wrap: wrap;
+
+  padding-bottom: 21px;
+
+  margin-bottom: 23px;
+
+  border-bottom: 1px solid var(--sp-border);
+}
+
+.sp-details-header h3 {
+  margin: 0 0 7px;
+
+  color: var(--sp-gold-light);
+
+  font-size: 22px;
+  font-weight: 850;
+}
+
+.sp-details-header p {
+  margin: 0;
+
+  color: var(--sp-muted);
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   PROFILE INFORMATION GRID
+========================================= */
+
+.sp-information-grid,
+.sp-form {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 21px 18px;
+}
+
+.sp-info-item {
+  position: relative;
+  overflow: hidden;
+
+  min-width: 0;
+
+  padding: 15px;
+
+  border: 1px solid var(--sp-border);
+
+  border-radius: 11px;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.sp-info-item:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(242, 185, 95, 0.4);
+
+  background: rgba(242, 185, 95, 0.05);
+}
+
+.sp-info-item strong {
+  display: block;
+
+  color: var(--sp-gold-light);
+
+  font-size: 14px;
+
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+
+  text-transform: capitalize;
+
+  font-weight: 750;
+}
+
+/* =========================================
+   EDIT FORM
+========================================= */
+
+.sp-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 9px;
+
+  min-width: 0;
+}
+
+.sp-field label {
+  color: #dce5dd;
+
+  font-size: 13px;
+
+  font-weight: 750;
+}
+
+/* =========================================
+   INPUTS, SELECT AND TEXTAREA
+========================================= */
+
+.sp-field input,
+.sp-field select,
+.sp-field textarea {
+  display: block;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  min-height: 46px;
+
+  padding: 12px 13px;
+
+  border: 1px solid var(--sp-border);
+
+  border-radius: 9px;
+
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.055);
+
+  color: var(--sp-white);
+
+  font-family: inherit;
+  font-size: 14px;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.sp-field input::placeholder,
+.sp-field textarea::placeholder {
+  color: #89968e;
+}
+
+.sp-field input:hover,
+.sp-field select:hover,
+.sp-field textarea:hover {
+  border-color: rgba(242, 185, 95, 0.4);
+}
+
+.sp-field input:focus,
+.sp-field select:focus,
+.sp-field textarea:focus {
+  border-color: var(--sp-gold);
+
+  background: rgba(255, 255, 255, 0.085);
+
+  box-shadow:
+    0 0 0 3px rgba(242, 185, 95, 0.1);
+}
+
+.sp-field input:disabled {
+  background: rgba(255, 255, 255, 0.025);
+
+  color: #829087;
+
+  border-color: rgba(255, 255, 255, 0.07);
+
+  cursor: not-allowed;
+}
+
+.sp-field select option {
+  background: #111713;
+  color: white;
+}
+
+.sp-field input[type="date"] {
+  color-scheme: dark;
+}
+
+.sp-field input[type="file"] {
+  padding: 10px;
+  color: var(--sp-muted);
+}
+
+.sp-field input[type="checkbox"],
+.sp-field input[type="radio"] {
+  width: auto;
+  min-height: auto;
+
+  accent-color: var(--sp-gold);
+}
+
+.sp-field textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.sp-field small {
+  color: var(--sp-muted);
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   FULL WIDTH FIELD
+========================================= */
+
+.sp-full-width {
+  grid-column: 1 / -1;
+}
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.sp-form-actions {
+  display: flex;
+
+  justify-content: flex-end;
+
+  flex-wrap: wrap;
+
+  gap: 11px;
+
+  padding-top: 7px;
+}
+
+/* Save button */
+
+.sp-cancel-button,
+.sp-save-button {
+  min-width: 125px;
+  min-height: 45px;
+
+  padding: 11px 18px;
+
+  border-radius: 9px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.sp-save-button {
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d39a43
+  );
+
+  color: #21180c;
+
+  border: 1px solid rgba(242, 185, 95, 0.4);
+}
+
+.sp-save-button:hover {
+  background: linear-gradient(
+    135deg,
+    #ffe2a0,
+    #eab253
+  );
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 19px rgba(242, 185, 95, 0.19);
+}
+
+/* Cancel button */
+
+.sp-cancel-button {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+
+  background: rgba(255, 255, 255, 0.055);
+
+  color: #d2dbd3;
+}
+
+.sp-cancel-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+
+  border-color: var(--sp-gold);
+
+  color: var(--sp-gold-light);
+
+  transform: translateY(-2px);
+}
+
+/* Disabled buttons */
+
+.sp-save-button:disabled,
+.sp-cancel-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================
+   ALERT MESSAGES
+========================================= */
+
+.sp-alert {
+  padding: 14px 17px;
+
+  margin-bottom: 18px;
+
+  border-radius: 10px;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  line-height: 1.6;
+
+  animation: spFadeIn 0.4s ease both;
+}
+
+.sp-error {
+  color: #ffaaaa;
+
+  background: rgba(239, 119, 119, 0.13);
+
+  border: 1px solid rgba(239, 119, 119, 0.3);
+}
+
+.sp-success {
+  color: #8be8bf;
+
+  background: rgba(54, 189, 140, 0.13);
+
+  border: 1px solid rgba(54, 189, 140, 0.3);
+}
+
+/* =========================================
+   PROFILE ANIMATIONS
+========================================= */
+
+@keyframes spCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(17px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 800px) {
+
+  .sp-profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-sidebar-card {
+    max-width: none;
+  }
+
+  .sp-details-card {
+    padding: 25px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 550px) {
+
+  .student-profile-page {
+    padding: 5px;
+    margin-bottom: 25px;
+  }
+
+  .sp-profile-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .sp-sidebar-card {
+    padding: 25px 19px;
+  }
+
+  .sp-details-card {
+    padding: 20px 15px;
+  }
+
+  .sp-information-grid,
+  .sp-form {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .sp-full-width {
+    grid-column: auto;
+  }
+
+  .sp-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sp-details-header h3 {
+    font-size: 20px;
+  }
+
+  .sp-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .sp-cancel-button,
+  .sp-save-button {
+    width: 100%;
+  }
+
+  .sp-info-item {
+    padding: 14px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+
+  .sp-sidebar-card h3 {
+    font-size: 19px;
+  }
+
+  .sp-avatar {
+    width: 100px;
+    height: 100px;
+  }
+
+  .sp-details-card {
+    padding: 17px 12px;
+  }
+
+  .sp-field input,
+  .sp-field select,
+  .sp-field textarea {
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .student-profile-page *,
+  .student-profile-page *::before,
+  .student-profile-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

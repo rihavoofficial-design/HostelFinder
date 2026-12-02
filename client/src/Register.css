@@ -1,0 +1,520 @@
+/* =========================================
+   RIHAVO REGISTER PAGE
+   PREMIUM BLACK & GOLD GLASSMORPHISM
+========================================= */
+
+.register-page {
+  --register-black: #080b09;
+  --register-dark: #101713;
+  --register-glass: rgba(25, 34, 28, 0.84);
+
+  --register-gold: #f2b95f;
+  --register-gold-light: #ffe2a0;
+
+  --register-white: #f5f5ef;
+  --register-muted: #a7b1aa;
+  --register-border: rgba(242, 185, 95, 0.23);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 40px 20px;
+
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(242, 185, 95, 0.14),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      rgba(22, 125, 120, 0.18),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #050907,
+      #102019 55%,
+      #07100c
+    );
+
+  color: var(--register-white);
+
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* =========================================
+   BACKGROUND DECORATION
+========================================= */
+
+.register-page::before {
+  content: "";
+
+  position: absolute;
+  inset: -50%;
+
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      rgba(242, 185, 95, 0.2) 1px,
+      transparent 1.5px
+    );
+
+  background-size: 42px 42px;
+  opacity: 0.2;
+
+  animation: registerParticles 35s linear infinite;
+}
+
+.register-page::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  width: 400px;
+  height: 400px;
+
+  right: -170px;
+  top: -190px;
+
+  border: 1px solid rgba(242, 185, 95, 0.2);
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 35px rgba(242, 185, 95, 0.025),
+    0 0 0 75px rgba(242, 185, 95, 0.018);
+
+  animation: registerOrbit 24s linear infinite;
+  pointer-events: none;
+}
+
+/* =========================================
+   GLASS REGISTRATION CARD
+========================================= */
+
+.register-card {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 480px;
+
+  padding: 40px;
+
+  background: var(--register-glass);
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border: 1px solid var(--register-border);
+
+  border-radius: 22px;
+
+  box-shadow:
+    0 22px 65px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 35px rgba(242, 185, 95, 0.045);
+
+  animation:
+    registerCardReveal 0.8s cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Golden top line */
+
+.register-card::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 10%;
+
+  width: 80%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--register-gold),
+    transparent
+  );
+
+  border-radius: 50%;
+}
+
+/* =========================================
+   REGISTRATION HEADING
+========================================= */
+
+.register-card h1 {
+  text-align: center;
+
+  color: var(--register-gold-light);
+
+  margin-bottom: 10px;
+
+  font-size: 31px;
+  font-weight: 900;
+
+  letter-spacing: 1px;
+}
+
+.register-card h1 span {
+  color: var(--register-gold);
+}
+
+.register-card > p {
+  text-align: center;
+
+  color: var(--register-muted);
+
+  margin-bottom: 27px;
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   REGISTRATION FORM
+========================================= */
+
+.register-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.register-card label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  font-weight: 750;
+  font-size: 13px;
+
+  color: #e0e8df;
+}
+
+/* =========================================
+   INPUT FIELDS AND SELECT
+========================================= */
+
+.register-card input,
+.register-card select {
+  display: block;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 14px 15px;
+
+  margin-bottom: 18px;
+
+  background: rgba(255, 255, 255, 0.055);
+
+  border: 1px solid rgba(242, 185, 95, 0.2);
+
+  border-radius: 10px;
+
+  color: var(--register-white);
+
+  font-size: 14px;
+  font-family: inherit;
+
+  outline: none;
+
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.register-card input::placeholder {
+  color: #89968e;
+}
+
+.register-card input:hover,
+.register-card select:hover {
+  border-color: rgba(242, 185, 95, 0.42);
+}
+
+.register-card input:focus,
+.register-card select:focus {
+  background: rgba(255, 255, 255, 0.09);
+
+  border-color: var(--register-gold);
+
+  box-shadow:
+    0 0 0 3px rgba(242, 185, 95, 0.1),
+    0 0 18px rgba(242, 185, 95, 0.06);
+}
+
+/* Dropdown */
+
+.register-card select {
+  cursor: pointer;
+
+  appearance: auto;
+  -webkit-appearance: auto;
+}
+
+.register-card select option {
+  background: #111713;
+  color: white;
+}
+
+/* =========================================
+   CHECKBOX SUPPORT
+========================================= */
+
+.register-card input[type="checkbox"],
+.register-card input[type="radio"] {
+  display: inline-block;
+
+  width: auto;
+  min-width: 17px;
+  height: 17px;
+
+  margin: 0 8px 0 0;
+
+  padding: 0;
+
+  accent-color: var(--register-gold);
+  cursor: pointer;
+}
+
+.register-card input[type="file"] {
+  padding: 10px;
+  color: var(--register-muted);
+}
+
+.register-card input[type="date"] {
+  color-scheme: dark;
+}
+
+/* =========================================
+   REGISTRATION BUTTON
+========================================= */
+
+.register-card button {
+  width: 100%;
+
+  padding: 14px;
+
+  margin-top: 5px;
+
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d39a43
+  );
+
+  color: #21180c;
+
+  font-size: 15px;
+  font-weight: 850;
+
+  border: 1px solid rgba(242, 185, 95, 0.48);
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.register-card button:hover {
+  background: linear-gradient(
+    135deg,
+    #ffe2a0,
+    #eab253
+  );
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 9px 24px rgba(242, 185, 95, 0.22);
+}
+
+.register-card button:active {
+  transform: translateY(0);
+}
+
+.register-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================
+   SUCCESS MESSAGE
+========================================= */
+
+.register-message {
+  margin-top: 19px;
+
+  color: #8be8bf;
+
+  text-align: center;
+
+  font-weight: 700;
+  font-size: 13px;
+
+  line-height: 1.6;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.register-error,
+.register-card .error-message {
+  margin-top: 15px;
+
+  padding: 13px;
+
+  border-radius: 9px;
+
+  background: rgba(239, 119, 119, 0.13);
+
+  border: 1px solid rgba(239, 119, 119, 0.3);
+
+  color: #ffaaaa;
+
+  text-align: center;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   LOGIN LINK
+========================================= */
+
+.register-card .login-text {
+  margin-top: 23px;
+  margin-bottom: 0;
+
+  text-align: center;
+
+  color: var(--register-muted);
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.register-card .login-text a {
+  color: var(--register-gold-light);
+
+  font-weight: 800;
+
+  text-decoration: none;
+
+  transition:
+    color 0.25s ease,
+    text-shadow 0.25s ease;
+}
+
+.register-card .login-text a:hover {
+  color: white;
+
+  text-shadow:
+    0 0 12px rgba(242, 185, 95, 0.4);
+
+  text-decoration: underline;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes registerCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes registerParticles {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(42px, 42px);
+  }
+}
+
+@keyframes registerOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 500px) {
+
+  .register-page {
+    padding: 24px 15px;
+  }
+
+  .register-card {
+    padding: 28px 22px;
+
+    border-radius: 17px;
+  }
+
+  .register-card h1 {
+    font-size: 27px;
+  }
+
+  .register-card > p {
+    font-size: 13px;
+  }
+
+  .register-page::after {
+    width: 260px;
+    height: 260px;
+
+    right: -130px;
+    top: -125px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .register-page *,
+  .register-page *::before,
+  .register-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+}

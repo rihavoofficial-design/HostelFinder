@@ -1,0 +1,874 @@
+/* =========================================
+   RIHAVO ADMIN DASHBOARD
+   PREMIUM BLACK & GOLD GLASS THEME
+========================================= */
+
+:root {
+  --admin-black: #080b0a;
+  --admin-surface: #111715;
+  --admin-glass: rgba(24, 32, 28, 0.78);
+  --admin-glass-light: rgba(255, 255, 255, 0.045);
+
+  --admin-gold: #f2b95f;
+  --admin-gold-light: #ffe2a0;
+  --admin-gold-dark: #b98235;
+
+  --admin-text: #f5f5ef;
+  --admin-muted: #a7b1aa;
+  --admin-border: rgba(242, 185, 95, 0.19);
+
+  --admin-green: #36bd8c;
+  --admin-red: #ef7777;
+
+  --admin-radius: 18px;
+}
+
+/* =========================================
+   MAIN BACKGROUND
+========================================= */
+
+.admin-dashboard {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+
+  color: var(--admin-text);
+
+  background:
+    radial-gradient(
+      ellipse at 12% 12%,
+      rgba(184, 132, 54, 0.13),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 90% 65%,
+      rgba(22, 125, 120, 0.12),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #070b09,
+      #101713 55%,
+      #080c0a
+    );
+}
+
+.admin-dashboard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      rgba(242, 185, 95, 0.15) 1px,
+      transparent 1px
+    );
+
+  background-size: 38px 38px;
+
+  opacity: 0.16;
+}
+
+/* =========================================
+   ADMIN HEADER
+========================================= */
+
+.admin-header {
+  position: relative;
+  z-index: 2;
+
+  background: rgba(8, 14, 11, 0.86);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  color: var(--admin-text);
+
+  padding: 20px 5%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+
+  border-bottom: 1px solid var(--admin-border);
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.25);
+
+  animation: adminHeaderReveal 0.7s ease both;
+}
+
+.admin-header h2 {
+  margin: 0;
+
+  color: var(--admin-gold-light);
+
+  font-size: clamp(21px, 3vw, 28px);
+  font-weight: 900;
+
+  letter-spacing: 2px;
+}
+
+.admin-header h2 span {
+  color: var(--admin-gold);
+}
+
+.admin-header button {
+  background: rgba(239, 119, 119, 0.12);
+
+  color: #ffaaaa;
+
+  border: 1px solid rgba(239, 119, 119, 0.4);
+
+  padding: 11px 22px;
+  border-radius: 10px;
+
+  cursor: pointer;
+  font-weight: 750;
+
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.admin-header button:hover {
+  background: #a92d35;
+  color: white;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 7px 22px rgba(239, 68, 68, 0.2);
+}
+
+/* =========================================
+   ADMIN CONTENT
+========================================= */
+
+.admin-content {
+  position: relative;
+  z-index: 1;
+
+  width: min(1100px, 92%);
+
+  margin: 35px auto;
+  padding: 20px;
+
+  animation: adminContentReveal 0.8s ease both;
+}
+
+.admin-content h1 {
+  color: var(--admin-gold-light);
+
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 850;
+
+  margin-bottom: 12px;
+}
+
+.admin-content h2 {
+  color: var(--admin-gold-light);
+}
+
+.admin-content > p {
+  color: var(--admin-muted);
+  line-height: 1.7;
+}
+
+/* =========================================
+   GLASS CARD COMMON DESIGN
+========================================= */
+
+.admin-hostel-card,
+.admin-stat-card,
+.admin-booking-card {
+  position: relative;
+  overflow: hidden;
+
+  background: var(--admin-glass);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+
+  animation: adminCardReveal 0.65s ease both;
+}
+
+.admin-hostel-card:hover,
+.admin-stat-card:hover,
+.admin-booking-card:hover {
+  transform: translateY(-5px);
+
+  border-color: rgba(242, 185, 95, 0.48);
+
+  background: rgba(31, 41, 35, 0.9);
+
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.36),
+    0 0 22px rgba(242, 185, 95, 0.055);
+}
+
+/* =========================================
+   HOSTEL MANAGEMENT CARDS
+========================================= */
+
+.admin-hostel-card {
+  padding: 25px;
+  margin: 20px 0;
+}
+
+.admin-hostel-card::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--admin-gold),
+    transparent
+  );
+
+  opacity: 0.7;
+}
+
+.admin-hostel-card h3 {
+  color: var(--admin-gold-light);
+
+  margin-bottom: 15px;
+
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.admin-hostel-card p {
+  color: #c2ccc4;
+
+  margin: 10px 0;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-hostel-card strong {
+  color: var(--admin-gold);
+}
+
+/* =========================================
+   ADMIN ACTION BUTTONS
+========================================= */
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.admin-actions button {
+  padding: 11px 22px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  color: white;
+
+  cursor: pointer;
+  font-weight: 800;
+
+  transition: all 0.25s ease;
+}
+
+.admin-actions button:first-child {
+  background: linear-gradient(
+    135deg,
+    #167b57,
+    #239b70
+  );
+
+  border-color: rgba(54, 189, 140, 0.3);
+}
+
+.admin-actions button:first-child:hover {
+  background: linear-gradient(
+    135deg,
+    #208f68,
+    #30bb88
+  );
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 20px rgba(54, 189, 140, 0.18);
+}
+
+.admin-actions button:last-child {
+  background: linear-gradient(
+    135deg,
+    #922d35,
+    #c7464e
+  );
+
+  border-color: rgba(239, 119, 119, 0.3);
+}
+
+.admin-actions button:last-child:hover {
+  background: linear-gradient(
+    135deg,
+    #b53641,
+    #e3525c
+  );
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 20px rgba(239, 68, 68, 0.18);
+}
+
+/* =========================================
+   HOSTEL FILTERS
+========================================= */
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.admin-filters button {
+  padding: 11px 20px;
+
+  border: 1px solid var(--admin-border);
+  border-radius: 30px;
+
+  background: rgba(255, 255, 255, 0.045);
+
+  color: #cbd5ce;
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  cursor: pointer;
+  font-weight: 700;
+
+  transition: all 0.25s ease;
+}
+
+.admin-filters button:hover {
+  color: var(--admin-gold-light);
+
+  border-color: var(--admin-gold);
+
+  background: rgba(242, 185, 95, 0.1);
+
+  transform: translateY(-2px);
+}
+
+.admin-filters button.active-filter {
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d69a42
+  );
+
+  color: #17130b;
+
+  border-color: var(--admin-gold);
+
+  box-shadow:
+    0 5px 18px rgba(242, 185, 95, 0.2);
+}
+
+/* =========================================
+   ADMIN STATISTICS
+========================================= */
+
+.admin-stats-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+
+  margin: 25px 0 35px;
+
+  width: 100%;
+}
+
+.admin-stat-card {
+  display: block;
+
+  min-width: 0;
+  min-height: 135px;
+
+  padding: 25px;
+
+  border-left: 3px solid var(--admin-gold);
+}
+
+.admin-stat-card h3 {
+  font-size: 15px;
+
+  margin: 0 0 18px;
+
+  color: #c3ccc5;
+
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.admin-stat-card h1 {
+  display: block;
+
+  font-size: clamp(26px, 3vw, 35px);
+
+  margin: 0;
+
+  color: var(--admin-gold-light);
+
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+/* STAT CARD ACCENTS */
+
+.total-card {
+  border-left-color: #f2b95f;
+}
+
+.pending-card {
+  border-left-color: #e9ae50;
+}
+
+.approved-card {
+  border-left-color: #36bd8c;
+}
+
+.rejected-card {
+  border-left-color: #ef7777;
+}
+
+.students-card {
+  border-left-color: #a78bfa;
+}
+
+.owners-card {
+  border-left-color: #53b8c8;
+}
+
+.total-card h1 {
+  color: #ffe2a0;
+}
+
+.pending-card h1 {
+  color: #f6c76f;
+}
+
+.approved-card h1 {
+  color: #6ee7b7;
+}
+
+.rejected-card h1 {
+  color: #ff9292;
+}
+
+.students-card h1 {
+  color: #c4b5fd;
+}
+
+.owners-card h1 {
+  color: #8be0e8;
+}
+
+/* =========================================
+   ADMIN BOOKING MANAGEMENT
+========================================= */
+
+.admin-booking-section {
+  margin-top: 50px;
+  padding-top: 30px;
+
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-booking-section h2 {
+  color: var(--admin-gold-light);
+}
+
+.admin-booking-section > p {
+  color: var(--admin-muted);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.admin-bookings-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.admin-booking-card {
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+
+.admin-booking-heading {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 12px;
+  flex-wrap: wrap;
+
+  margin-bottom: 17px;
+}
+
+.admin-booking-heading h3 {
+  margin: 0;
+
+  color: var(--admin-gold-light);
+
+  font-size: 18px;
+}
+
+.admin-booking-card p {
+  margin: 10px 0;
+
+  color: #c5cec7;
+
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.admin-booking-card strong {
+  color: var(--admin-gold-light);
+}
+
+/* =========================================
+   BOOKING STATUS BADGES
+========================================= */
+
+.booking-status {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 7px 13px;
+
+  border-radius: 30px;
+
+  font-size: 11px;
+  font-weight: 850;
+
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.booking-status.pending {
+  background: rgba(242, 185, 95, 0.14);
+
+  color: #ffd98c;
+
+  border: 1px solid rgba(242, 185, 95, 0.35);
+}
+
+.booking-status.approved {
+  background: rgba(54, 189, 140, 0.14);
+
+  color: #75e5b8;
+
+  border: 1px solid rgba(54, 189, 140, 0.3);
+}
+
+.booking-status.rejected {
+  background: rgba(239, 119, 119, 0.14);
+
+  color: #ffaaaa;
+
+  border: 1px solid rgba(239, 119, 119, 0.3);
+}
+
+.booking-status.cancelled {
+  background: rgba(148, 163, 184, 0.12);
+
+  color: #c3ccd4;
+
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+/* =========================================
+   ADMIN SUCCESS / MESSAGE
+========================================= */
+
+.admin-message {
+  margin-top: 20px;
+  padding: 14px 17px;
+
+  background: rgba(54, 189, 140, 0.12);
+
+  color: #8be8bf;
+
+  border: 1px solid rgba(54, 189, 140, 0.28);
+
+  border-radius: 10px;
+
+  line-height: 1.6;
+}
+
+/* =========================================
+   INPUTS AND FOCUS
+========================================= */
+
+.admin-dashboard input,
+.admin-dashboard select,
+.admin-dashboard textarea {
+  background: rgba(255, 255, 255, 0.055);
+
+  color: white;
+
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+
+  padding: 11px 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.admin-dashboard input:focus,
+.admin-dashboard select:focus,
+.admin-dashboard textarea:focus {
+  border-color: var(--admin-gold);
+
+  background: rgba(255, 255, 255, 0.08);
+
+  box-shadow:
+    0 0 0 3px rgba(242, 185, 95, 0.1);
+}
+
+.admin-dashboard select option {
+  background: #111715;
+  color: white;
+}
+
+.admin-dashboard input::placeholder,
+.admin-dashboard textarea::placeholder {
+  color: #89958d;
+}
+
+/* =========================================
+   GLOBAL ADMIN BUTTON EFFECTS
+========================================= */
+
+.admin-dashboard button:focus-visible {
+  outline: 2px solid var(--admin-gold-light);
+  outline-offset: 4px;
+}
+
+.admin-dashboard button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes adminHeaderReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes adminContentReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes adminCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 900px) {
+
+  .admin-content {
+    width: 96%;
+    padding: 15px;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-bookings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+
+  .admin-header {
+    padding: 18px 5%;
+
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 15px;
+  }
+
+  .admin-header button {
+    width: 100%;
+  }
+
+  .admin-content {
+    width: 100%;
+
+    margin: 20px auto;
+    padding: 15px;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .admin-stat-card {
+    min-height: 110px;
+    padding: 20px;
+  }
+
+  .admin-hostel-card {
+    padding: 19px;
+  }
+
+  .admin-actions {
+    flex-direction: column;
+  }
+
+  .admin-actions button {
+    width: 100%;
+  }
+
+  .admin-filters {
+    gap: 9px;
+  }
+
+  .admin-filters button {
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+
+  .admin-booking-card {
+    padding: 17px;
+  }
+
+  .admin-booking-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+
+  .admin-content h1 {
+    font-size: 24px;
+  }
+
+  .admin-stat-card h1 {
+    font-size: 27px;
+  }
+
+  .admin-hostel-card h3 {
+    font-size: 18px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .admin-dashboard *,
+  .admin-dashboard *::before,
+  .admin-dashboard *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+  }
+}

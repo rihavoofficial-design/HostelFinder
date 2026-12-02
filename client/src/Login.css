@@ -1,0 +1,467 @@
+/* =========================================
+   RIHAVO LOGIN PAGE
+   PREMIUM BLACK & GOLD GLASSMORPHISM
+========================================= */
+
+.login-page {
+  --login-black: #080b09;
+  --login-dark: #101713;
+  --login-glass: rgba(25, 34, 28, 0.82);
+
+  --login-gold: #f2b95f;
+  --login-gold-light: #ffe2a0;
+
+  --login-white: #f5f5ef;
+  --login-muted: #a7b1aa;
+  --login-border: rgba(242, 185, 95, 0.23);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 40px 20px;
+
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(242, 185, 95, 0.14),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      rgba(22, 125, 120, 0.18),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #050907,
+      #102019 55%,
+      #07100c
+    );
+
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--login-white);
+}
+
+/* =========================================
+   BACKGROUND DECORATION
+========================================= */
+
+.login-page::before {
+  content: "";
+
+  position: absolute;
+  inset: -50%;
+
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      rgba(242, 185, 95, 0.2) 1px,
+      transparent 1.5px
+    );
+
+  background-size: 42px 42px;
+
+  opacity: 0.2;
+
+  animation: loginParticles 35s linear infinite;
+}
+
+.login-page::after {
+  content: "";
+
+  position: absolute;
+
+  width: 400px;
+  height: 400px;
+
+  right: -170px;
+  top: -190px;
+
+  z-index: -1;
+
+  border: 1px solid rgba(242, 185, 95, 0.2);
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 35px rgba(242, 185, 95, 0.025),
+    0 0 0 75px rgba(242, 185, 95, 0.018);
+
+  animation: loginOrbit 24s linear infinite;
+  pointer-events: none;
+}
+
+/* =========================================
+   GLASS LOGIN CARD
+========================================= */
+
+.login-card {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 450px;
+
+  padding: 40px;
+
+  background: var(--login-glass);
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border: 1px solid var(--login-border);
+
+  border-radius: 22px;
+
+  box-shadow:
+    0 22px 65px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 35px rgba(242, 185, 95, 0.045);
+
+  animation: loginCardReveal 0.8s cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Golden top line */
+
+.login-card::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 10%;
+
+  width: 80%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--login-gold),
+    transparent
+  );
+
+  border-radius: 50%;
+}
+
+/* =========================================
+   LOGIN HEADING
+========================================= */
+
+.login-card h1 {
+  text-align: center;
+
+  color: var(--login-gold-light);
+
+  margin-bottom: 10px;
+
+  font-size: 31px;
+  font-weight: 900;
+
+  letter-spacing: 1px;
+}
+
+.login-card h1 span {
+  color: var(--login-gold);
+}
+
+.login-card > p {
+  text-align: center;
+
+  color: var(--login-muted);
+
+  margin-bottom: 29px;
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   LOGIN FORM
+========================================= */
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.login-card label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  font-weight: 750;
+  font-size: 13px;
+
+  color: #e0e8df;
+}
+
+/* =========================================
+   INPUT FIELDS
+========================================= */
+
+.login-card input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 14px 15px;
+
+  margin-bottom: 19px;
+
+  background: rgba(255, 255, 255, 0.055);
+
+  border: 1px solid rgba(242, 185, 95, 0.2);
+
+  border-radius: 10px;
+
+  color: var(--login-white);
+
+  font-size: 14px;
+  font-family: inherit;
+
+  outline: none;
+
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.login-card input::placeholder {
+  color: #89968e;
+}
+
+.login-card input:hover {
+  border-color: rgba(242, 185, 95, 0.42);
+}
+
+.login-card input:focus {
+  background: rgba(255, 255, 255, 0.09);
+
+  border-color: var(--login-gold);
+
+  box-shadow:
+    0 0 0 3px rgba(242, 185, 95, 0.1),
+    0 0 18px rgba(242, 185, 95, 0.06);
+}
+
+/* Browser autofill */
+
+.login-card input:-webkit-autofill,
+.login-card input:-webkit-autofill:hover,
+.login-card input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--login-white);
+
+  transition: background-color 5000s ease-in-out 0s;
+
+  box-shadow: inset 0 0 0 1000px #17241c;
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.login-card button {
+  width: 100%;
+
+  padding: 14px;
+
+  margin-top: 5px;
+
+  background: linear-gradient(
+    135deg,
+    #f2b95f,
+    #d39a43
+  );
+
+  color: #21180c;
+
+  font-size: 15px;
+  font-weight: 850;
+
+  border: 1px solid rgba(242, 185, 95, 0.48);
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.login-card button:hover {
+  background: linear-gradient(
+    135deg,
+    #ffe2a0,
+    #eab253
+  );
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 9px 24px rgba(242, 185, 95, 0.22);
+}
+
+.login-card button:active {
+  transform: translateY(0);
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================
+   LOGIN MESSAGE
+========================================= */
+
+.login-message {
+  margin-top: 19px;
+
+  color: #8be8bf;
+
+  text-align: center;
+
+  font-weight: 700;
+  font-size: 13px;
+
+  line-height: 1.6;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.login-card .error-message,
+.login-card .login-error {
+  margin-top: 15px;
+
+  padding: 12px;
+
+  border-radius: 9px;
+
+  background: rgba(239, 119, 119, 0.13);
+
+  border: 1px solid rgba(239, 119, 119, 0.3);
+
+  color: #ffaaaa;
+
+  text-align: center;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   EXTRA LINKS
+========================================= */
+
+.login-card a {
+  color: var(--login-gold-light);
+
+  text-decoration: none;
+
+  font-weight: 700;
+
+  transition: color 0.25s ease;
+}
+
+.login-card a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes loginCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes loginParticles {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(42px, 42px);
+  }
+}
+
+@keyframes loginOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 500px) {
+
+  .login-page {
+    padding: 24px 15px;
+  }
+
+  .login-card {
+    padding: 28px 22px;
+
+    border-radius: 17px;
+  }
+
+  .login-card h1 {
+    font-size: 27px;
+  }
+
+  .login-card > p {
+    font-size: 13px;
+  }
+
+  .login-page::after {
+    width: 260px;
+    height: 260px;
+
+    right: -130px;
+    top: -125px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .login-page *,
+  .login-page *::before,
+  .login-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+}

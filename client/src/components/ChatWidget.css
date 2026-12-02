@@ -1,0 +1,460 @@
+.rihavo-chat-root {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  font-family: inherit;
+}
+
+.rihavo-chat-launcher {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 21px;
+  border: 1px solid rgba(219, 190, 125, 0.7);
+  border-radius: 50px;
+  background: linear-gradient(135deg, #123b2e, #071e18);
+  color: #f7f3e9;
+  box-shadow: 0 12px 35px rgba(5, 30, 22, 0.3);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rihavo-chat-launcher:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(5, 30, 22, 0.4);
+}
+
+.rihavo-chat-launcher span {
+  color: #d8b875;
+  font-size: 21px;
+}
+
+.rihavo-chat-launcher strong {
+  font-size: 14px;
+}
+
+.rihavo-chat-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(850px, calc(100vw - 32px));
+  height: min(620px, calc(100vh - 80px));
+  overflow: hidden;
+  border: 1px solid rgba(205, 174, 112, 0.55);
+  border-radius: 22px;
+  background: #f8f6ef;
+  box-shadow: 0 22px 70px rgba(4, 23, 17, 0.32);
+  backdrop-filter: blur(20px);
+}
+
+.rihavo-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 21px;
+  color: #f6f2e8;
+  background: linear-gradient(120deg, #123b2e, #071e18);
+  border-bottom: 1px solid rgba(211, 181, 120, 0.45);
+}
+
+.rihavo-chat-brand {
+  color: #dfc18a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+}
+
+.rihavo-chat-header h2 {
+  margin: 3px 0;
+  font-size: 19px;
+}
+
+.rihavo-chat-header small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c9d5ce;
+  font-size: 11px;
+}
+
+.rihavo-chat-close {
+  width: 35px;
+  height: 35px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.rihavo-connection-dot {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #e2a85e;
+}
+
+.rihavo-connection-dot.connected {
+  background: #54d39a;
+}
+
+.rihavo-connection-dot.offline {
+  background: #e17b6f;
+}
+
+.rihavo-chat-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.rihavo-chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid #e4dfd1;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.rihavo-chat-sidebar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px;
+  color: #183a2d;
+  border-bottom: 1px solid #e8e2d5;
+  font-size: 13px;
+}
+
+.rihavo-chat-sidebar-title button {
+  border: 0;
+  background: transparent;
+  color: #a17e42;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.rihavo-conversation-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.rihavo-conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 12px;
+  border: 0;
+  border-bottom: 1px solid #eee9df;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.rihavo-conversation-item:hover,
+.rihavo-conversation-item.active {
+  background: #edf3ec;
+}
+
+.rihavo-chat-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  border: 1px solid #d7bd87;
+  border-radius: 50%;
+  background: #e7eee5;
+  color: #164331;
+  font-weight: 800;
+}
+
+.rihavo-conversation-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+
+.rihavo-conversation-info strong {
+  color: #183b2d;
+  font-size: 12px;
+}
+
+.rihavo-conversation-info small {
+  overflow: hidden;
+  color: #778278;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rihavo-conversation-info em {
+  color: #a17e42;
+  font-size: 10px;
+  font-style: normal;
+  text-transform: capitalize;
+}
+
+.rihavo-unread-count {
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 50px;
+  background: #c6a15b;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.rihavo-chat-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background:
+    radial-gradient(circle at 80% 10%, rgba(210, 190, 144, 0.16), transparent 35%),
+    #f7f6f0;
+}
+
+.rihavo-chat-conversation-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 17px;
+  border-bottom: 1px solid #e5dfd1;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.rihavo-chat-conversation-header strong {
+  display: block;
+  color: #183b2d;
+  font-size: 13px;
+}
+
+.rihavo-chat-conversation-header small {
+  color: #9b7a42;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.rihavo-chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 13px;
+  min-height: 0;
+  padding: 19px;
+  overflow-y: auto;
+}
+
+.rihavo-message-row {
+  display: flex;
+  width: 100%;
+}
+
+.rihavo-message-row.mine {
+  justify-content: flex-end;
+}
+
+.rihavo-message-row.theirs {
+  justify-content: flex-start;
+}
+
+.rihavo-message-bubble {
+  max-width: min(78%, 430px);
+  padding: 11px 14px;
+  border: 1px solid #e8e1d2;
+  border-radius: 15px 15px 15px 4px;
+  background: white;
+  box-shadow: 0 4px 12px rgba(25, 49, 37, 0.045);
+}
+
+.rihavo-message-row.mine .rihavo-message-bubble {
+  border-color: #285640;
+  border-radius: 15px 15px 4px 15px;
+  background: linear-gradient(135deg, #194c38, #0d3024);
+  color: white;
+}
+
+.rihavo-message-bubble > strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #a17e42;
+  font-size: 10px;
+}
+
+.rihavo-message-bubble p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.rihavo-message-bubble small {
+  display: block;
+  margin-top: 6px;
+  color: #9da99f;
+  text-align: right;
+  font-size: 9px;
+}
+
+.rihavo-message-row.mine .rihavo-message-bubble small {
+  color: #d4dfd6;
+}
+
+.rihavo-chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-top: 1px solid #e4dfd2;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.rihavo-chat-composer textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 100px;
+  resize: vertical;
+  padding: 11px 13px;
+  border: 1px solid #ddd6c8;
+  border-radius: 13px;
+  outline: none;
+  background: white;
+  color: #183b2d;
+  font: inherit;
+  font-size: 13px;
+}
+
+.rihavo-chat-composer textarea:focus {
+  border-color: #b9995f;
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.13);
+}
+
+.rihavo-chat-composer button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border: 1px solid #c6a15b;
+  border-radius: 13px;
+  background: #123b2e;
+  color: #f7f1e4;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.rihavo-chat-composer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rihavo-chat-empty,
+.rihavo-chat-welcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  color: #778278;
+  text-align: center;
+}
+
+.rihavo-chat-empty > span,
+.rihavo-chat-welcome > span {
+  color: #c6a15b;
+  font-size: 30px;
+}
+
+.rihavo-chat-empty strong,
+.rihavo-chat-welcome h3 {
+  margin: 8px 0;
+  color: #183b2d;
+}
+
+.rihavo-chat-empty p,
+.rihavo-chat-welcome p {
+  max-width: 270px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rihavo-chat-error {
+  margin: 8px 12px;
+  padding: 9px 12px;
+  border: 1px solid #e8b6ac;
+  border-radius: 9px;
+  background: #fff1ed;
+  color: #a13d32;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .rihavo-chat-root {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .rihavo-chat-panel {
+    width: calc(100vw - 24px);
+    height: min(680px, calc(100vh - 70px));
+    border-radius: 17px;
+  }
+
+  .rihavo-chat-layout {
+    grid-template-columns: 115px minmax(0, 1fr);
+  }
+
+  .rihavo-chat-sidebar-title {
+    padding: 11px 7px;
+    font-size: 10px;
+  }
+
+  .rihavo-conversation-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 10px 7px;
+  }
+
+  .rihavo-conversation-info {
+    width: 100%;
+  }
+
+  .rihavo-conversation-info strong {
+    font-size: 10px;
+  }
+
+  .rihavo-conversation-info small {
+    font-size: 9px;
+  }
+
+  .rihavo-message-bubble {
+    max-width: 92%;
+    padding: 9px 11px;
+  }
+
+  .rihavo-chat-messages {
+    padding: 11px 8px;
+  }
+
+  .rihavo-chat-composer {
+    padding: 8px;
+  }
+
+  .rihavo-chat-launcher {
+    padding: 12px 16px;
+  }
+}
