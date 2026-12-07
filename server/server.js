@@ -155,4 +155,23 @@ app.use((error, req, res, next) => {
 });
 
 // Export HTTP Server for Vercel
+
+
+const PORT = process.env.PORT || 5000;
+
+// Local Development
+if (require.main === module) {
+    connectDB()
+        .then(() => {
+            httpServer.listen(PORT, () => {
+                console.log(`RIHAVO Server running at http://localhost:${PORT}`);
+            });
+        })
+        .catch((error) => {
+            console.error("Database connection failed:", error.message);
+            process.exit(1);
+        });
+}
+
+// Vercel Export
 module.exports = httpServer;
