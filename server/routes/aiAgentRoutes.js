@@ -4,8 +4,13 @@ const { GoogleGenAI } = require("@google/genai");
 const OpenAI = require("openai");
 const Hostel = require("../models/Hostel");
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const ai = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+  : null;
+
+const openai = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
 
 const withTimeout = (promise, ms = 7000) =>
   Promise.race([
@@ -124,7 +129,7 @@ router.post("/chat", async (req, res) => {
     let aiReply = null;
 
     // STEP A: Try Google Gemini
-    if (process.env.GEMINI_API_KEY) {
+    if (ai) {
       try {
         const response = await withTimeout(
           ai.models.generateContent({
@@ -146,7 +151,7 @@ router.post("/chat", async (req, res) => {
     }
 
     // STEP B: Try OpenAI GPT-4o-mini
-    if (!aiReply && process.env.OPENAI_API_KEY) {
+    if (!aiReply && openai) {
       try {
         const completion = await withTimeout(
           openai.chat.completions.create({
