@@ -7,8 +7,8 @@ import {
 
 import { io } from "socket.io-client";
 import "./ChatWidget.css";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-const API_URL = "http://localhost:5000";
 
 function readSavedUser() {
   try {
@@ -205,11 +205,12 @@ function ChatWidget({
     }
 
     const socket = io(API_URL, {
-      auth: { token },
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      timeout: 10000
-    });
+  auth: { token },
+  transports: ["websocket"],
+  reconnection: true,
+  reconnectionAttempts: Infinity,
+  timeout: 10000
+});
 
     socketRef.current = socket;
 

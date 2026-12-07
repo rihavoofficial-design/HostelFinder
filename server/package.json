@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "@sfpy/node-core": "^0.3.7",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
