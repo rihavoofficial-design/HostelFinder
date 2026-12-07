@@ -6,17 +6,10 @@ const http = require("http");
 
 require("dotenv").config();
 
-// =====================================
-// SOCKET.IO
-// =====================================
-
 const { Server } = require("socket.io");
 const attachChatSocket = require("./socket/chatSocket");
 
-// =====================================
-// EXISTING ROUTES
-// =====================================
-
+// Routes
 const authRoutes = require("./routes/authRoutes");
 const hostelRoutes = require("./routes/hostelRoutes");
 const adminRoutes = require("./routes/adminRoutes");
@@ -27,49 +20,104 @@ const reviewRoutes = require("./routes/reviewRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const aiAgentRoutes = require("./routes/aiAgentRoutes");
-
 const bedListingRoutes = require("./routes/bedListingRoutes");
 const safepayWebhookRoutes = require("./routes/safepayWebhookRoutes");
-
-// =====================================
-// CHAT ROUTES
-// =====================================
-
 const chatRoutes = require("./routes/chatRoutes");
 
-// =====================================
-// CREATE APP
-// =====================================
-
+// Express App
 const app = express();
 
-app.use(cors());
+// HTTP Server
+const httpServer = http.createServer(app);
 
+// Socket.IO
+const io = new Server(httpServer, {
+    cors: {
+        origin: process.env.CLIENT_URL || "*",
+        methods: ["GET", "POST"]
+    }
+});
+
+app.set("io", io);
+
+// MongoDB Connection
+let dbConnectionPromise;
+
+function connectDB() {
+    if (mongoose.connection.readyState === 1) {
+        return Promise.resolve();
+    }
+
+    if (!dbConnectionPromise) {
+        if (!process.env.MONGO_URI) {
+            return Promise.reject(
+                new Error("MONGO_URI environment variable is missing.")
+            );
+        }
+
+        dbConnectionPromise = mongoose.connect(process.env.MONGO_URI)
+            .then(() => {
+                console.log("MongoDB Connected Successfully!");
+            })
+            .catch((error) => {
+                dbConnectionPromise = null;
+                throw error;
+            });
+    }
+
+    return dbConnectionPromise;
+}
+
+// Connect MongoDB before Socket.IO authentication.
+io.use(async (socket, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("Socket MongoDB Error:", error.message);
+        next(new Error("Database connection failed."));
+    }
+});
+
+// Initialize Chat
+attachChatSocket(io);
+
+// Express Middleware
+app.use(cors({
+    origin: process.env.CLIENT_URL || "*"
+}));
+
+// Connect MongoDB before API requests.
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("MongoDB Connection Error:", error.message);
+
+        res.status(503).json({
+            success: false,
+            message: "Database connection failed."
+        });
+    }
+});
+
+// Uploads (local development only)
 app.use(
     "/uploads",
     express.static(path.join(__dirname, "uploads"))
 );
 
-// =====================================
-// SAFEPAY WEBHOOK
-// MUST BE BEFORE express.json()
-// =====================================
-
+// Safepay Webhook
 app.use(
     "/api/webhooks/safepay",
     safepayWebhookRoutes
 );
 
-// =====================================
-// JSON MIDDLEWARE
-// =====================================
-
+// JSON Middleware
 app.use(express.json());
 
-// =====================================
-// EXISTING API ROUTES
-// =====================================
-
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/hostels", hostelRoutes);
 app.use("/api/admin", adminRoutes);
@@ -81,25 +129,14 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/bed-listings", bedListingRoutes);
 app.use("/api/ai-agent", aiAgentRoutes);
-
-// =====================================
-// CHAT API
-// =====================================
-
 app.use("/api/chat", chatRoutes);
 
-// =====================================
-// HOME ROUTE
-// =====================================
-
+// Home
 app.get("/", (req, res) => {
     res.send("RIHAVO API is running!");
 });
 
-// =====================================
-// HEALTH CHECK
-// =====================================
-
+// Health Check
 app.get("/api/health", (req, res) => {
     res.json({
         success: true,
@@ -107,56 +144,15 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// =====================================
-// CREATE HTTP SERVER
-// =====================================
+// Error Handler
+app.use((error, req, res, next) => {
+    console.error("Server Error:", error);
 
-const httpServer = http.createServer(app);
-
-// =====================================
-// INITIALIZE SOCKET.IO
-// =====================================
-
-const io = new Server(httpServer, {
-    cors: {
-        origin: process.env.CLIENT_URL || "*",
-        methods: ["GET", "POST"]
-    }
+    res.status(500).json({
+        success: false,
+        message: "Internal server error."
+    });
 });
 
-// Make Socket.IO available inside Express routes.
-app.set("io", io);
-
-// Initialize real-time chat events.
-attachChatSocket(io);
-
-// =====================================
-// MONGODB CONNECTION
-// =====================================
-
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => {
-
-        console.log("MongoDB Connected Successfully!");
-
-        const PORT = process.env.PORT || 5000;
-
-        httpServer.listen(PORT, () => {
-            console.log(
-                `RIHAVO Backend running at http://localhost:${PORT}`
-            );
-
-            console.log(
-                "Socket.IO Chat Server is ready!"
-            );
-        });
-
-    })
-    .catch((error) => {
-
-        console.error(
-            "MongoDB Connection Error:",
-            error.message
-        );
-
-    });
+// Export HTTP Server for Vercel
+module.exports = httpServer;
