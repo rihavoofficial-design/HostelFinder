@@ -33,8 +33,12 @@ const httpServer = http.createServer(app);
 // Socket.IO
 const io = new Server(httpServer, {
     cors: {
-        origin: process.env.CLIENT_URL || "*",
-        methods: ["GET", "POST"]
+        origin: [
+            "http://localhost:5173",
+            "https://hostel-finder-nine.vercel.app"
+        ],
+        methods: ["GET", "POST"],
+        credentials: true
     }
 });
 
@@ -83,8 +87,14 @@ io.use(async (socket, next) => {
 attachChatSocket(io);
 
 // Express Middleware
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://hostel-finder-nine.vercel.app"
+];
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || "*"
+    origin: allowedOrigins,
+    credentials: true
 }));
 
 // Connect MongoDB before API requests.

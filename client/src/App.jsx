@@ -10,7 +10,7 @@ import HostelOwnerDashboard from "./HostelOwnerDashboard";
 import AdminDashboard from "./AdminDashboard";
 import ServiceProviderDashboard from "./ServiceProviderDashboard";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://rihavo-api.vercel.app";
 
 // =====================================
 // PAYMENT RESULT PAGE

@@ -206,10 +206,10 @@ function ChatWidget({
 
     const socket = io(API_URL, {
   auth: { token },
-  transports: ["websocket"],
+  transports: ["polling", "websocket"],
   reconnection: true,
   reconnectionAttempts: Infinity,
-  timeout: 10000
+  timeout: 20000
 });
 
     socketRef.current = socket;
