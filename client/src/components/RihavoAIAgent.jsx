@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://rihavo-api.vercel.app";
 
 const agentStyles = `
 .rihavo-ai-widget {

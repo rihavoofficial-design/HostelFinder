@@ -33,7 +33,7 @@ function AdminDashboard({ onLogout }) {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5000/api/admin/stats",
+        "https://rihavo-api.vercel.app/api/admin/stats",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -65,7 +65,7 @@ function AdminDashboard({ onLogout }) {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/admin/all-hostels?status=${status}`,
+        `https://rihavo-api.vercel.app/api/admin/all-hostels?status=${status}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -96,7 +96,7 @@ function AdminDashboard({ onLogout }) {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/bookings/admin/all?status=${status}`,
+        `https://rihavo-api.vercel.app/api/bookings/admin/all?status=${status}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -125,7 +125,7 @@ function AdminDashboard({ onLogout }) {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/admin/hostel/${hostelId}/status`,
+        `https://rihavo-api.vercel.app/api/admin/hostel/${hostelId}/status`,
         {
           method: "PUT",
           headers: {
@@ -167,7 +167,7 @@ function AdminDashboard({ onLogout }) {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/admin/hostel/${hostelId}`,
+        `https://rihavo-api.vercel.app/api/admin/hostel/${hostelId}`,
         {
           method: "DELETE",
           headers: {
@@ -318,7 +318,7 @@ function AdminDashboard({ onLogout }) {
                   {hostel.images.map((image, index) => (
                     <img
                       key={index}
-                      src={`http://localhost:5000${image}`}
+                      src={`https://rihavo-api.vercel.app${image}`}
                       alt={`${hostel.hostelName} ${index + 1}`}
                       style={{
                         width: "180px",

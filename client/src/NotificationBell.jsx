@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 
-const API_URL = "http://localhost:5000/api/notifications";
+const API_URL = "https://rihavo-api.vercel.app/api/notifications";
 
 const styles = `
 .notification-wrapper {

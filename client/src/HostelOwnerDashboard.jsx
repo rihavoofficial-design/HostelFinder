@@ -2,7 +2,7 @@ import "./HostelOwnerDashboard.css";
 import { useEffect, useMemo, useState } from "react";
 import ChatWidget from "./components/ChatWidget";
 
-const API = "http://localhost:5000/api";
+const API = "https://rihavo-api.vercel.app/api";
 
 const initialForm = {
   hostelName: "",

@@ -10,7 +10,7 @@ import StudentProfile from "./StudentProfile";
 import RihavoAIAgent from "./components/RihavoAIAgent";
 import ChatWidget from "./components/ChatWidget";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://rihavo-api.vercel.app";
 
 const paymentStyles = `
 .payment-action-card {

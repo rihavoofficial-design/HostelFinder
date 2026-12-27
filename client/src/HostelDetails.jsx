@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./HostelDetails.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://rihavo-api.vercel.app";
 
 function getImageUrl(image) {
   if (!image) return "";

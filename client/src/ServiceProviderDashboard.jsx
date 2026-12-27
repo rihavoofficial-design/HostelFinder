@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import "./ServiceProviderDashboard.css";
 import NotificationBell from "./NotificationBell";
 
-const API = "http://localhost:5000/api";
+const API = "https://rihavo-api.vercel.app/api";
 
 const styles = `
 .provider-dashboard {

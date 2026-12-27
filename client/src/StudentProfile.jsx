@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./StudentProfile.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://rihavo-api.vercel.app";
 
 const emptyProfile = {
   fullName: "",
