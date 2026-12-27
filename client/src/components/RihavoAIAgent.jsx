@@ -6,8 +6,9 @@ const agentStyles = `
 .rihavo-ai-widget {
   position: fixed;
   bottom: 24px;
-  right: 24px;
-  z-index: 9999;
+  left: 24px;
+  right: auto;
+  z-index: 10000;
   font-family: inherit;
 }
 
@@ -34,7 +35,8 @@ const agentStyles = `
 .rihavo-ai-window {
   position: absolute;
   bottom: 76px;
-  right: 0;
+  left: 0;
+  right: auto;
   width: 360px;
   max-width: calc(100vw - 32px);
   height: 490px;
@@ -84,7 +86,6 @@ const agentStyles = `
   height: 28px;
   border-radius: 8px;
   cursor: pointer;
-  font-weight: bold;
 }
 
 .rihavo-ai-messages {
@@ -132,6 +133,7 @@ const agentStyles = `
 
 .rihavo-ai-input-area input {
   flex: 1;
+  min-width: 0;
   padding: 10px 14px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
@@ -162,12 +164,36 @@ const agentStyles = `
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Mobile Responsive Design */
+@media (max-width: 650px) {
+  .rihavo-ai-widget {
+    left: 12px;
+    right: auto;
+    bottom: 12px;
+  }
+
+  .rihavo-ai-toggle {
+    width: 56px;
+    height: 56px;
+  }
+
+  .rihavo-ai-window {
+    width: calc(100vw - 24px);
+    max-width: 360px;
+    height: min(490px, calc(100dvh - 100px));
+    bottom: 68px;
+    left: 0;
+    right: auto;
+  }
+}
 `;
 
 export default function RihavoAIAgent() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+
   const [messages, setMessages] = useState([
     {
       sender: "bot",
@@ -178,20 +204,28 @@ export default function RihavoAIAgent() {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth"
+    });
   }, [messages, isTyping]);
 
   const handleSend = async (e) => {
     e.preventDefault();
+
     if (!input.trim() || isTyping) return;
 
     const userText = input.trim();
+
     setInput("");
-    setMessages((prev) => [...prev, { sender: "user", text: userText }]);
+
+    setMessages((prev) => [
+      ...prev,
+      { sender: "user", text: userText }
+    ]);
+
     setIsTyping(true);
 
     try {
-      // Conversation history tayyar karein
       const history = messages.slice(1).map((m) => ({
         role: m.sender === "user" ? "user" : "model",
         parts: [{ text: m.text }]
@@ -199,19 +233,35 @@ export default function RihavoAIAgent() {
 
       const res = await fetch(`${API_URL}/api/ai-agent/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userText, history })
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: userText,
+          history
+        })
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error");
 
-      setMessages((prev) => [...prev, { sender: "bot", text: data.reply }]);
-    } catch {
+      if (!res.ok) {
+        throw new Error(data.error || "Error");
+      }
+
       setMessages((prev) => [
         ...prev,
-        { sender: "bot", text: "Maaf kijiyega, abhi server se rabta nahi ho pa raha. Dobara koshish karein." }
+        { sender: "bot", text: data.reply }
       ]);
+
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: "bot",
+          text: "Maaf kijiyega, abhi server se rabta nahi ho pa raha. Dobara koshish karein."
+        }
+      ]);
+
     } finally {
       setIsTyping(false);
     }
@@ -223,39 +273,57 @@ export default function RihavoAIAgent() {
 
       {isOpen && (
         <div className="rihavo-ai-window">
+
           <div className="rihavo-ai-header">
             <div className="rihavo-ai-header-info">
               <h4>✨ RIHAVO AI Guide</h4>
               <small>Online • Hostel & Booking Helper</small>
             </div>
-            <button className="rihavo-ai-close" onClick={() => setIsOpen(false)}>
+
+            <button
+              type="button"
+              className="rihavo-ai-close"
+              onClick={() => setIsOpen(false)}
+            >
               ✕
             </button>
           </div>
 
           <div className="rihavo-ai-messages">
             {messages.map((msg, idx) => (
-              <div key={idx} className={`ai-msg ${msg.sender}`}>
+              <div
+                key={idx}
+                className={`ai-msg ${msg.sender}`}
+              >
                 {msg.text}
               </div>
             ))}
+
             {isTyping && (
-              <div className="ai-msg bot">Soch raha hoon... ⏳</div>
+              <div className="ai-msg bot">
+                Soch raha hoon... ⏳
+              </div>
             )}
+
             <div ref={messagesEndRef} />
           </div>
 
-          <form className="rihavo-ai-input-area" onSubmit={handleSend}>
+          <form
+            className="rihavo-ai-input-area"
+            onSubmit={handleSend}
+          >
             <input
               type="text"
               placeholder="Hostel ya rent ke baray mein puchein..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
+
             <button type="submit" disabled={isTyping}>
               Send
             </button>
           </form>
+
         </div>
       )}
 
@@ -264,6 +332,7 @@ export default function RihavoAIAgent() {
         className="rihavo-ai-toggle"
         onClick={() => setIsOpen(!isOpen)}
         title="Ask RIHAVO AI Assistant"
+        aria-label="Open RIHAVO AI Assistant"
       >
         {isOpen ? "✕" : "🤖"}
       </button>
