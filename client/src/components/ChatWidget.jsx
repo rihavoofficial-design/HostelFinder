@@ -5,10 +5,11 @@ import {
   useRef
 } from "react";
 
-import { io } from "socket.io-client";
 import "./ChatWidget.css";
-const API_URL = import.meta.env.VITE_API_URL || "https://rihavo-api.vercel.app";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://rihavo-api.vercel.app";
 
 function readSavedUser() {
   try {
@@ -52,9 +53,7 @@ function ChatWidget({
   const [connectionStatus, setConnectionStatus] = useState("connecting");
   const [error, setError] = useState("");
 
-  const socketRef = useRef(null);
   const selectedIdRef = useRef("");
-  const openRef = useRef(false);
   const messagesEndRef = useRef(null);
   const handledCallbackRef = useRef(onInitialHostelHandled);
 
@@ -65,10 +64,6 @@ function ChatWidget({
   useEffect(() => {
     selectedIdRef.current = getId(selectedConversation?._id);
   }, [selectedConversation]);
-
-  useEffect(() => {
-    openRef.current = isOpen;
-  }, [isOpen]);
 
   // =====================================
   // AUTHENTICATED API REQUEST
@@ -83,14 +78,11 @@ function ChatWidget({
 
     const response = await fetch(`${API_URL}${endpoint}`, {
       ...options,
-
       headers: {
         ...(options.body ? {
           "Content-Type": "application/json"
         } : {}),
-
         ...options.headers,
-
         Authorization: `Bearer ${token}`
       }
     });
@@ -120,9 +112,45 @@ function ChatWidget({
 
     } catch (err) {
       setError(err.message);
+      throw err;
     } finally {
       setLoadingConversations(false);
     }
+  }, [apiRequest]);
+
+  // =====================================
+  // LOAD MESSAGES
+  // =====================================
+
+  const loadMessages = useCallback(async (conversationId) => {
+    const data = await apiRequest(
+      `/api/chat/conversations/${conversationId}/messages`
+    );
+
+    setMessages(data.messages || []);
+
+    return data.messages || [];
+  }, [apiRequest]);
+
+  // =====================================
+  // MARK MESSAGES AS READ
+  // =====================================
+
+  const markMessagesRead = useCallback(async (conversationId) => {
+    await apiRequest(
+      `/api/chat/conversations/${conversationId}/read`,
+      {
+        method: "PATCH"
+      }
+    );
+
+    setConversations((previous) =>
+      previous.map((item) =>
+        getId(item._id) === conversationId
+          ? { ...item, unreadCount: 0 }
+          : item
+      )
+    );
   }, [apiRequest]);
 
   // =====================================
@@ -134,185 +162,85 @@ function ChatWidget({
 
     if (!conversationId) return;
 
-    const previousId = selectedIdRef.current;
-
-    if (
-      previousId &&
-      previousId !== conversationId &&
-      socketRef.current?.connected
-    ) {
-      socketRef.current.emit("chat:leave", {
-        conversationId: previousId
-      });
-    }
-
     selectedIdRef.current = conversationId;
+
     setSelectedConversation(conversation);
     setMessages([]);
     setIsOpen(true);
-    openRef.current = true;
+    setError("");
 
     try {
       setLoadingMessages(true);
-      setError("");
 
-      const data = await apiRequest(
-        `/api/chat/conversations/${conversationId}/messages`
-      );
-
-      setMessages(data.messages || []);
-
-      // Mark incoming messages as read.
-      await apiRequest(
-        `/api/chat/conversations/${conversationId}/read`,
-        {
-          method: "PATCH"
-        }
-      );
-
-      setConversations((previous) =>
-        previous.map((item) =>
-          getId(item._id) === conversationId
-            ? { ...item, unreadCount: 0 }
-            : item
-        )
-      );
-
-      if (socketRef.current?.connected) {
-        socketRef.current.emit("chat:join", {
-          conversationId
-        });
-      }
+      await loadMessages(conversationId);
+      await markMessagesRead(conversationId);
 
     } catch (err) {
       setError(err.message);
     } finally {
       setLoadingMessages(false);
     }
-
-  }, [apiRequest]);
+  }, [loadMessages, markMessagesRead]);
 
   // =====================================
-  // SOCKET.IO CONNECTION
+  // VERCEL HTTP POLLING
   // =====================================
 
   useEffect(() => {
     const token = localStorage.getItem("token");
 
-    if (!token) {
-      setConnectionStatus("offline");
-      return;
-    }
+    if (!token || !isOpen) return;
 
-    const socket = io(API_URL, {
-  auth: { token },
-  transports: ["polling", "websocket"],
-  reconnection: true,
-  reconnectionAttempts: Infinity,
-  timeout: 20000
-});
+    let active = true;
+    let refreshing = false;
 
-    socketRef.current = socket;
+    const refreshChat = async () => {
+      if (refreshing) return;
 
-    socket.on("connect", () => {
-      setConnectionStatus("connected");
+      refreshing = true;
 
-      // Rejoin selected conversation after reconnecting.
-      if (selectedIdRef.current) {
-        socket.emit("chat:join", {
-          conversationId: selectedIdRef.current
-        });
-      }
+      try {
+        await loadConversations();
 
-      loadConversations();
-    });
+        const conversationId = selectedIdRef.current;
 
-    socket.on("disconnect", () => {
-      setConnectionStatus("offline");
-    });
-
-    socket.on("connect_error", (err) => {
-      setConnectionStatus("offline");
-      setError(err.message || "Chat connection failed.");
-    });
-
-    // =====================================
-    // RECEIVE MESSAGE
-    // =====================================
-
-    socket.on("chat:message", (message) => {
-      const conversationId = getId(message.conversation);
-
-      if (selectedIdRef.current === conversationId) {
-        setMessages((previous) => {
-          const alreadyExists = previous.some(
-            (item) => item._id === message._id
+        if (conversationId) {
+          const data = await apiRequest(
+            `/api/chat/conversations/${conversationId}/messages`
           );
 
-          return alreadyExists
-            ? previous
-            : [...previous, message];
-        });
+          if (!active) return;
 
-        const senderId = getId(message.sender);
+          setMessages(data.messages || []);
 
-        if (
-          senderId !== currentUserId &&
-          openRef.current
-        ) {
-          socket.emit("chat:mark_read", {
-            conversationId
-          });
+          await markMessagesRead(conversationId);
         }
+
+        if (active) {
+          setConnectionStatus("connected");
+          setError("");
+        }
+
+      } catch (err) {
+        if (active) {
+          setConnectionStatus("offline");
+          setError(err.message);
+        }
+      } finally {
+        refreshing = false;
       }
-
-      loadConversations();
-    });
-
-    // =====================================
-    // NEW MESSAGE NOTIFICATION
-    // =====================================
-
-    socket.on("chat:notification", () => {
-      loadConversations();
-    });
-
-    // =====================================
-    // READ RECEIPTS
-    // =====================================
-
-    socket.on("chat:read", ({ conversationId, userId }) => {
-      if (selectedIdRef.current !== getId(conversationId)) {
-        return;
-      }
-
-      setMessages((previous) =>
-        previous.map((message) => {
-          const senderId = getId(message.sender);
-
-          if (senderId === currentUserId) {
-            return {
-              ...message,
-              readBy: [
-                ...(message.readBy || []),
-                userId
-              ]
-            };
-          }
-
-          return message;
-        })
-      );
-    });
-
-    return () => {
-      socket.removeAllListeners();
-      socket.disconnect();
-
-      socketRef.current = null;
     };
 
-  }, [currentUserId, loadConversations]);
+    refreshChat();
+
+    const interval = setInterval(refreshChat, 3000);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+
+  }, [isOpen, apiRequest, loadConversations, markMessagesRead]);
 
   // =====================================
   // START CHAT FROM HOSTEL DETAILS
@@ -320,7 +248,6 @@ function ChatWidget({
 
   const startHostelConversation = useCallback(async (hostelId) => {
     setIsOpen(true);
-    openRef.current = true;
     setError("");
 
     try {
@@ -367,24 +294,26 @@ function ChatWidget({
   }, [initialHostelId, startHostelConversation]);
 
   // =====================================
-  // LOAD CONVERSATIONS WHEN OPENING
+  // OPEN AND CLOSE CHAT
   // =====================================
 
   const handleOpen = async () => {
     setIsOpen(true);
-    openRef.current = true;
     setError("");
 
-    await loadConversations();
+    try {
+      await loadConversations();
+    } catch {
+      // Error is displayed by loadConversations.
+    }
   };
 
   const handleClose = () => {
     setIsOpen(false);
-    openRef.current = false;
   };
 
   // =====================================
-  // SEND MESSAGE
+  // SEND MESSAGE THROUGH HTTP API
   // =====================================
 
   const handleSendMessage = async (event) => {
@@ -396,43 +325,19 @@ function ChatWidget({
       return;
     }
 
-    const socket = socketRef.current;
-
-    if (!socket?.connected) {
-      setError("Chat is disconnected. Please wait for reconnection.");
-      return;
-    }
-
     const conversationId = getId(selectedConversation._id);
 
     try {
       setSending(true);
       setError("");
 
-      const result = await new Promise((resolve, reject) => {
-        socket.timeout(10000).emit(
-          "chat:send",
-          {
-            conversationId,
-            text
-          },
-          (timeoutError, response) => {
-            if (timeoutError) {
-              reject(new Error("Message sending timed out."));
-              return;
-            }
-
-            if (!response?.success) {
-              reject(
-                new Error(response?.message || "Message could not be sent.")
-              );
-              return;
-            }
-
-            resolve(response);
-          }
-        );
-      });
+      const result = await apiRequest(
+        `/api/chat/conversations/${conversationId}/messages`,
+        {
+          method: "POST",
+          body: JSON.stringify({ text })
+        }
+      );
 
       if (result.data) {
         setMessages((previous) => {
@@ -440,7 +345,9 @@ function ChatWidget({
             (item) => item._id === result.data._id
           );
 
-          return exists ? previous : [...previous, result.data];
+          return exists
+            ? previous
+            : [...previous, result.data];
         });
       }
 
@@ -456,7 +363,7 @@ function ChatWidget({
   };
 
   // =====================================
-  // SELECT CONVERSATION PARTICIPANT
+  // SELECT OTHER PARTICIPANT
   // =====================================
 
   const getOtherParticipant = (conversation) => {
@@ -531,8 +438,8 @@ function ChatWidget({
                   className={`rihavo-connection-dot ${connectionStatus}`}
                 />
                 {connectionStatus === "connected"
-                  ? "Live connection"
-                  : "Reconnecting..."}
+                  ? "Online"
+                  : "Connecting..."}
               </small>
             </div>
 
@@ -589,7 +496,7 @@ function ChatWidget({
                         type="button"
                         key={conversation._id}
                         className={`rihavo-conversation-item ${
-                          selectedConversation?._id === conversation._id
+                          getId(selectedConversation?._id) === getId(conversation._id)
                             ? "active"
                             : ""
                         }`}

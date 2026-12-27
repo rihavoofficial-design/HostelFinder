@@ -345,4 +345,72 @@ router.patch(
   }
 );
 
+// SEND MESSAGE THROUGH HTTP API (Vercel Compatible)
+router.post("/conversations/:conversationId/messages", async (req, res) => {
+    try {
+        const { conversationId } = req.params;
+
+        const text = typeof req.body.text === "string"
+            ? req.body.text.trim()
+            : "";
+
+        if (!mongoose.Types.ObjectId.isValid(conversationId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid conversation ID."
+            });
+        }
+
+        if (!text || text.length > 5000) {
+            return res.status(400).json({
+                success: false,
+                message: "Message must contain 1 to 5000 characters."
+            });
+        }
+
+        const conversation = await Conversation.findOne({
+            _id: conversationId,
+            participants: req.user.id
+        });
+
+        if (!conversation) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not a participant."
+            });
+        }
+
+        const savedMessage = await Message.create({
+            conversation: conversationId,
+            sender: req.user.id,
+            text,
+            readBy: [req.user.id]
+        });
+
+        conversation.lastMessageText = text;
+        conversation.lastMessageSender = req.user.id;
+        conversation.lastMessageAt = savedMessage.createdAt;
+
+        await conversation.save();
+
+        const populatedMessage = await Message.findById(
+            savedMessage._id
+        ).populate("sender", "fullName role profilePicture");
+
+        return res.status(201).json({
+            success: true,
+            message: "Message sent.",
+            data: populatedMessage
+        });
+
+    } catch (error) {
+        console.error("HTTP chat send error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to send message."
+        });
+    }
+});
+
 module.exports = router;
