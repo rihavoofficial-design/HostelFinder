@@ -837,7 +837,7 @@ function HostelOwnerDashboard({ onLogout }) {
   // =====================================
 
   return (
-    <div className="owner-dashboard">
+    <div className={`owner-dashboard ${sidebarOpen ? "sidebar-is-open" : ""}`}>
 
       {/* HEADER */}
 

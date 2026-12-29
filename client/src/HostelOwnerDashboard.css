@@ -1499,3 +1499,21 @@
     padding: 22px 13px 40px;
   }
 }
+/* Fix: Push dashboard content when sidebar opens */
+
+@media (min-width: 851px) {
+  .owner-dashboard.sidebar-is-open .owner-content {
+    width: calc(100% - 250px);
+    max-width: none;
+    margin-left: 250px;
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+}
+
+@media (max-width: 850px) {
+  .owner-dashboard.sidebar-is-open .owner-content {
+    width: 100%;
+    margin-left: 0;
+  }
+}
