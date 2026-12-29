@@ -839,35 +839,29 @@ function HostelOwnerDashboard({ onLogout }) {
   return (
     <div className={`owner-dashboard ${sidebarOpen ? "sidebar-is-open" : ""}`}>
 
-      {/* HEADER */}
-
       <header className="owner-header">
-        <div className="owner-brand">
-          <h2>RIHAVO</h2>
-          <span>Owner Portal</span>
-        </div>
 
-        <button
-  className="owner-menu-toggle"
-  onClick={() => setSidebarOpen(!sidebarOpen)}
-  aria-label="Toggle navigation"
->
-  {sidebarOpen ? "✕" : "☰"}
-</button>
+  <button
+    className="owner-menu-toggle"
+    onClick={() => setSidebarOpen(!sidebarOpen)}
+    aria-label="Toggle navigation"
+  >
+    {sidebarOpen ? "✕" : "☰"}
+  </button>
 
+  <div className="owner-brand">
+    <h2>RIHAVO</h2>
+    <span>HOSTEL OWNER PANEL</span>
+  </div>
 
-      
+  <div className="owner-header-actions">
+    <button onClick={onLogout}>
+      Logout
+    </button>
+  </div>
 
-        <div className="owner-header-actions">
-          <span className="owner-header-label">
-            Hostel Management
-          </span>
+</header>
 
-          <button onClick={onLogout}>
-            Logout
-          </button>
-        </div>
-      </header>
 
       <main className="owner-content">
 
