@@ -290,6 +290,7 @@ function StudentDashboard({ onLogout, initialSearch = "" }) {
 
   const [activeTab, setActiveTab] = useState("hostels");
   const [dashboardSection, setDashboardSection] = useState("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showBedSharing, setShowBedSharing] = useState(false);
   const [chatHostelId, setChatHostelId] = useState("");
 
@@ -299,11 +300,11 @@ function StudentDashboard({ onLogout, initialSearch = "" }) {
   const [serviceError, setServiceError] = useState("");
   const [serviceMessage, setServiceMessage] = useState("");
 
-// Update user information after profile is saved
-const handleProfileUpdated = useCallback((updatedUser) => {
-  setUser(updatedUser);
-  localStorage.setItem("user", JSON.stringify(updatedUser));
-}, []);
+  // Update user information after profile is saved
+  const handleProfileUpdated = useCallback((updatedUser) => {
+    setUser(updatedUser);
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  }, []);
 
   const [serviceForm, setServiceForm] = useState({
     serviceCategory: "cleaning",
@@ -418,7 +419,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
       setPaymentLoading(true);
       setPaymentError("");
 
-      const response = await fetch(
+            const response = await fetch(
         `${API_URL}/api/payments/my-payments`,
         {
           headers: {
@@ -496,8 +497,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
     localStorage.setItem("rihavoFavorites", JSON.stringify(favorites));
   }, [favorites]);
 
-  
-
   // Cancel Hostel Booking
   const handleCancelBooking = async (booking) => {
     const canCancel = ["pending", "approved"].includes(booking.status);
@@ -563,7 +562,10 @@ const handleProfileUpdated = useCallback((updatedUser) => {
       return;
     }
 
-    if (existingPayment?.status === "pending" && existingPayment?.checkoutUrl) {
+    if (
+      existingPayment?.status === "pending" &&
+      existingPayment?.checkoutUrl
+    ) {
       window.location.assign(existingPayment.checkoutUrl);
       return;
     }
@@ -588,13 +590,17 @@ const handleProfileUpdated = useCallback((updatedUser) => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || data.error || "Unable to start payment.");
+        throw new Error(
+          data.message || data.error || "Unable to start payment."
+        );
       }
 
       const checkoutUrl = data.payment?.checkoutUrl;
 
       if (!checkoutUrl) {
-        throw new Error("Safepay checkout URL was not returned by the server.");
+        throw new Error(
+          "Safepay checkout URL was not returned by the server."
+        );
       }
 
       window.location.assign(checkoutUrl);
@@ -609,6 +615,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
   const findPaymentForBooking = (bookingId) =>
     myPayments.find((payment) => {
       const relatedId = payment.booking?._id || payment.booking;
+
       return String(relatedId || "") === String(bookingId);
     });
 
@@ -901,17 +908,17 @@ const handleProfileUpdated = useCallback((updatedUser) => {
     activeTab === "favorites" ? favoriteHostels : filteredHostels;
 
   if (selectedHostel) {
-  return (
-    <HostelDetails
-      hostel={selectedHostel}
-      onBack={() => setSelectedHostel(null)}
-      onMessageOwner={(hostelId) => {
-        setSelectedHostel(null);
-        setChatHostelId(hostelId);
-      }}
-    />
-  );
-}
+    return (
+      <HostelDetails
+        hostel={selectedHostel}
+        onBack={() => setSelectedHostel(null)}
+        onMessageOwner={(hostelId) => {
+          setSelectedHostel(null);
+          setChatHostelId(hostelId);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="dashboard-page">
@@ -919,6 +926,16 @@ const handleProfileUpdated = useCallback((updatedUser) => {
 
       {/* HEADER */}
       <header className="dashboard-header">
+        <button
+          type="button"
+          className="student-sidebar-toggle"
+          aria-label="Toggle dashboard menu"
+          aria-expanded={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <span></span><span></span><span></span>
+        </button>
+
         <div className="dashboard-brand">
           <h2>
             RIHAVO<span>.</span>
@@ -948,7 +965,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
 
       {/* STUDENT DASHBOARD NAVIGATION */}
       <nav
-        className="student-dashboard-nav"
+        className={`student-dashboard-nav ${sidebarOpen ? "sidebar-open" : ""}`}
         aria-label="Student dashboard sections"
       >
         {[
@@ -975,6 +992,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
               onClick={() => {
                 setShowBedSharing(section === "bed-sharing");
                 setDashboardSection(section);
+                setSidebarOpen(false);
 
                 if (section === "hostels") fetchHostels();
                 if (section === "bookings") fetchMyBookings();
@@ -1004,167 +1022,164 @@ const handleProfileUpdated = useCallback((updatedUser) => {
           <BedSharing />
         </main>
       ) : (
-      
         <main className="dashboard-content">
 
+          {dashboardSection === "profile" && (
+            <StudentProfile
+              user={user}
+              onProfileUpdated={handleProfileUpdated}
+            />
+          )}
 
-{dashboardSection === "profile" && (
-  <StudentProfile
-    user={user}
-    onProfileUpdated={handleProfileUpdated}
-  />
-)}
-          {/* =================================
-    DASHBOARD OVERVIEW
-================================= */}
-{dashboardSection === "overview" && (
-  <>
-    <div className="student-view-heading">
-      <div>
-        <span className="student-view-eyebrow">
-          YOUR RIHAVO SPACE
-        </span>
-        <h2>Dashboard Overview</h2>
-        <p>
-          Your hostel search, bookings and account activity in one
-          organized place.
-        </p>
-      </div>
-    </div>
+          {/* DASHBOARD OVERVIEW */}
+          {dashboardSection === "overview" && (
+            <>
+              <div className="student-view-heading">
+                <div>
+                  <span className="student-view-eyebrow">
+                    YOUR RIHAVO SPACE
+                  </span>
+                  <h2>Dashboard Overview</h2>
+                  <p>
+                    Your hostel search, bookings and account activity in one
+                    organized place.
+                  </p>
+                </div>
+              </div>
 
-    {/* PREMIUM STUDENT LIVING HERO */}
-    <section className="overview-living-hero">
-      <div className="overview-living-content">
-        <span>WELCOME TO RIHAVO LIVING</span>
+              {/* PREMIUM STUDENT LIVING HERO */}
+              <section className="overview-living-hero">
+                <div className="overview-living-content">
+                  <span>WELCOME TO RIHAVO LIVING</span>
 
-        <h2>
-          Find a Place That
-          <br />
-          Feels Like Home.
-        </h2>
+                  <h2>
+                    Find a Place That
+                    <br />
+                    Feels Like Home.
+                  </h2>
 
-        <p>
-          Explore student hostels, comfortable rooms and
-          accommodation options around your university.
-        </p>
+                  <p>
+                    Explore student hostels, comfortable rooms and
+                    accommodation options around your university.
+                  </p>
 
-        <button
-          type="button"
-          onClick={() => {
-            setDashboardSection("hostels");
-            setShowBedSharing(false);
-            fetchHostels();
-          }}
-        >
-          Explore Hostels →
-        </button>
-      </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDashboardSection("hostels");
+                      setShowBedSharing(false);
+                      fetchHostels();
+                    }}
+                  >
+                    Explore Hostels →
+                  </button>
+                </div>
 
-      <div className="overview-living-image">
-        <img
-          src="/hostel-gallery/modern-hostel.jpg"
-          alt="AI-generated concept image of a modern student hostel"
-          onError={(event) => {
-            event.currentTarget.style.display = "none";
-          }}
-        />
+                <div className="overview-living-image">
+                  <img
+                    src="/hostel-gallery/modern-hostel.jpg"
+                    alt="Modern student hostel"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
+                  />
 
-        <div className="overview-image-label">
-          <strong>Student Living Inspiration</strong>
-          <span>Explore your future home</span>
-        </div>
-      </div>
-    </section>
+                  <div className="overview-image-label">
+                    <strong>Student Living Inspiration</strong>
+                    <span>Explore your future home</span>
+                  </div>
+                </div>
+              </section>
 
-    {/* DASHBOARD CARDS */}
-    <section className="dashboard-cards">
-      <div className="dashboard-card">
-        <span className="dashboard-card-icon">🏠</span>
-        <div>
-          <p>Available Hostels</p>
-          <h3>{hostels.length}</h3>
-        </div>
-      </div>
+              {/* DASHBOARD CARDS */}
+              <section className="dashboard-cards">
+                <div className="dashboard-card">
+                  <span className="dashboard-card-icon">🏠</span>
+                  <div>
+                    <p>Available Hostels</p>
+                    <h3>{hostels.length}</h3>
+                  </div>
+                </div>
 
-      <div className="dashboard-card">
-        <span className="dashboard-card-icon">📋</span>
-        <div>
-          <p>My Bookings</p>
-          <h3>{myBookings.length}</h3>
-        </div>
-      </div>
+                <div className="dashboard-card">
+                  <span className="dashboard-card-icon">📋</span>
+                  <div>
+                    <p>My Bookings</p>
+                    <h3>{myBookings.length}</h3>
+                  </div>
+                </div>
 
-      <div className="dashboard-card">
-        <span className="dashboard-card-icon">❤️</span>
-        <div>
-          <p>My Favourites</p>
-          <h3>{favorites.length}</h3>
-        </div>
-      </div>
-    </section>
+                <div className="dashboard-card">
+                  <span className="dashboard-card-icon">❤️</span>
+                  <div>
+                    <p>My Favourites</p>
+                    <h3>{favorites.length}</h3>
+                  </div>
+                </div>
+              </section>
 
-    {/* QUICK ACTIONS */}
-    <section
-      className="student-overview-actions"
-      aria-label="Quick actions"
-    >
-      <button
-        type="button"
-        className="student-overview-action"
-        onClick={() => {
-          setDashboardSection("hostels");
-          setShowBedSharing(false);
-          fetchHostels();
-        }}
-      >
-        <span className="student-overview-action-icon">🏠</span>
-        <span>
-          <strong>Explore Hostels</strong>
-          <small>
-            Search by city, rent, room type and accommodation
-            preference.
-          </small>
-        </span>
-      </button>
+              {/* QUICK ACTIONS */}
+              <section
+                className="student-overview-actions"
+                aria-label="Quick actions"
+              >
+                <button
+                  type="button"
+                  className="student-overview-action"
+                  onClick={() => {
+                    setDashboardSection("hostels");
+                    setShowBedSharing(false);
+                    fetchHostels();
+                  }}
+                >
+                  <span className="student-overview-action-icon">🏠</span>
+                  <span>
+                    <strong>Explore Hostels</strong>
+                    <small>
+                      Search by city, rent, room type and accommodation
+                      preference.
+                    </small>
+                  </span>
+                </button>
 
-      <button
-        type="button"
-        className="student-overview-action"
-        onClick={() => {
-          setDashboardSection("bookings");
-          setShowBedSharing(false);
-          fetchMyBookings();
-        }}
-      >
-        <span className="student-overview-action-icon">📋</span>
-        <span>
-          <strong>Track My Bookings</strong>
-          <small>
-            Review booking status, payment readiness and check-in
-            details.
-          </small>
-        </span>
-      </button>
+                <button
+                  type="button"
+                  className="student-overview-action"
+                  onClick={() => {
+                    setDashboardSection("bookings");
+                    setShowBedSharing(false);
+                    fetchMyBookings();
+                  }}
+                >
+                  <span className="student-overview-action-icon">📋</span>
+                  <span>
+                    <strong>Track My Bookings</strong>
+                    <small>
+                      Review booking status, payment readiness and check-in
+                      details.
+                    </small>
+                  </span>
+                </button>
 
-      <button
-        type="button"
-        className="student-overview-action"
-        onClick={() => {
-          setDashboardSection("bed-sharing");
-          setShowBedSharing(true);
-        }}
-      >
-        <span className="student-overview-action-icon">🛏️</span>
-        <span>
-          <strong>Bed Sharing</strong>
-          <small>
-            Manage your bed offer or find an owner-approved listing.
-          </small>
-        </span>
-      </button>
-    </section>
-  </>
-)}
+                <button
+                  type="button"
+                  className="student-overview-action"
+                  onClick={() => {
+                    setDashboardSection("bed-sharing");
+                    setShowBedSharing(true);
+                  }}
+                >
+                  <span className="student-overview-action-icon">🛏️</span>
+                  <span>
+                    <strong>Bed Sharing</strong>
+                    <small>
+                      Manage your bed offer or find an owner-approved listing.
+                    </small>
+                  </span>
+                </button>
+              </section>
+            </>
+          )}
 
           {/* FOOD SECTION */}
           {dashboardSection === "food" && (
@@ -1193,7 +1208,9 @@ const handleProfileUpdated = useCallback((updatedUser) => {
               </div>
 
               {bookingLoading ? (
-                <p className="dashboard-message">Loading your bookings...</p>
+                <p className="dashboard-message">
+                  Loading your bookings...
+                </p>
               ) : bookingError ? (
                 <div className="dashboard-error">
                   <p>{bookingError}</p>
@@ -1250,95 +1267,61 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                         </p>
 
                         <p>
-                          <strong>Estimated Monthly Rent:</strong>{" "}
-                          PKR{" "}
-                          {Number(booking.totalAmount || 0).toLocaleString()}
+                          <strong>Monthly Rent:</strong> Rs.{" "}
+                          {booking.hostel?.monthlyRent || "N/A"}
                         </p>
 
-                        {(() => {
-                          const bookingPayment = findPaymentForBooking(
-                            booking._id
-                          );
-
-                          return (
-                            <div className="payment-action-card">
-                              <p>
-                                <strong>Payment Status:</strong>{" "}
-                                <span
-                                  className={`payment-status-text ${
-                                    bookingPayment?.status || "unpaid"
-                                  }`}
-                                >
-                                  {bookingPayment?.status
-                                    ? formatPaymentStatus(
-                                        bookingPayment.status
-                                      )
-                                    : "Not paid"}
-                                </span>
-                              </p>
-
-                              {bookingPayment?.status === "paid" ? (
-                                <p>✓ Hostel booking payment completed.</p>
-                              ) : booking.status === "approved" ? (
-                                <button
-                                  type="button"
-                                  className="pay-now-button"
-                                  onClick={() =>
-                                    handlePayNow({
-                                      bookingId: booking._id,
-                                      sourceId: booking._id,
-                                      existingPayment: bookingPayment
-                                    })
-                                  }
-                                  disabled={
-                                    creatingPaymentId === booking._id
-                                  }
-                                >
-                                  {creatingPaymentId === booking._id
-                                    ? "Opening checkout..."
-                                    : bookingPayment?.status === "pending"
-                                      ? "Continue Payment"
-                                      : `Pay Now · PKR ${Number(
-                                          booking.totalAmount || 0
-                                        ).toLocaleString()}`}
-                                </button>
-                              ) : (
-                                <p className="payment-note">
-                                  Online payment will be available after the
-                                  hostel owner approves this booking.
-                                </p>
+                        <div className="payment-action-card">
+                          <p>
+                            <strong>Payment Status:</strong>{" "}
+                            <span
+                              className={`payment-status-text ${
+                                findPaymentForBooking(booking._id)?.status || ""
+                              }`}
+                            >
+                              {formatPaymentStatus(
+                                findPaymentForBooking(booking._id)?.status
                               )}
-                            </div>
-                          );
-                        })()}
+                            </span>
+                          </p>
+
+                          {booking.status === "approved" &&
+                            findPaymentForBooking(booking._id)?.status !==
+                              "paid" && (
+                              <button
+                                className="pay-now-button"
+                                disabled={
+                                  creatingPaymentId === booking._id
+                                }
+                                onClick={() =>
+                                  handlePayNow({
+                                    bookingId: booking._id,
+                                    sourceId: booking._id,
+                                    existingPayment: findPaymentForBooking(
+                                      booking._id
+                                    )
+                                  })
+                                }
+                              >
+                                {creatingPaymentId === booking._id
+                                  ? "Processing..."
+                                  : "Pay Now"}
+                              </button>
+                            )}
+                        </div>
 
                         {canCancel && (
-                          <div className="booking-card-actions">
-                            <button
-                              className="cancel-booking-btn"
-                              onClick={() => handleCancelBooking(booking)}
-                              disabled={
-                                cancellingBookingId === booking._id
-                              }
-                            >
-                              {cancellingBookingId === booking._id
-                                ? "Cancelling..."
-                                : "Cancel Booking"}
-                            </button>
-                          </div>
-                        )}
-
-                        {booking.status === "cancelled" && (
-                          <p className="booking-cancelled-note">
-                            This booking has been cancelled.
-                          </p>
-                        )}
-
-                        {booking.status === "rejected" && (
-                          <p className="booking-rejected-note">
-                            This booking request was rejected by the hostel
-                            owner.
-                          </p>
+                          <button
+                            className="cancel-booking-btn"
+                            disabled={
+                              cancellingBookingId === booking._id
+                            }
+                            onClick={() => handleCancelBooking(booking)}
+                          >
+                            {cancellingBookingId === booking._id
+                              ? "Cancelling..."
+                              : "Cancel Booking"}
+                          </button>
                         )}
                       </article>
                     );
@@ -1348,7 +1331,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
             </section>
           )}
 
-          {/* TRANSPORT SECTION */}
+                    {/* TRANSPORT SECTION */}
           {dashboardSection === "transport" && (
             <section className="student-feature-view">
               <div className="student-view-heading">
@@ -1356,16 +1339,12 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                   <span className="student-view-eyebrow">
                     TRAVEL AROUND YOUR CITY
                   </span>
-
                   <h2>Transport</h2>
-
                   <p>
-                    Explore local public transport and book rides through
-                    external transport providers.
+                    Explore local transport options for your daily travel.
                   </p>
                 </div>
               </div>
-
               <TransportOptions />
             </section>
           )}
@@ -1395,12 +1374,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                 </div>
               )}
 
-              {paymentMessage && (
-                <div className="service-success-message">
-                  {paymentMessage}
-                </div>
-              )}
-
               {paymentLoading ? (
                 <p className="dashboard-message">
                   Loading payment history...
@@ -1409,9 +1382,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                 <div className="dashboard-empty">
                   <span>💳</span>
                   <h3>No payments yet</h3>
-                  <p>
-                    Your completed and pending payments will appear here.
-                  </p>
+                  <p>Your payment transactions will appear here.</p>
                 </div>
               ) : (
                 myPayments.map((payment) => (
@@ -1445,8 +1416,10 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                     </p>
 
                     <p>
-                      <strong>Payment Date:</strong>{" "}
-                      {new Date(payment.createdAt).toLocaleString()}
+                      <strong>Date:</strong>{" "}
+                      {payment.createdAt
+                        ? new Date(payment.createdAt).toLocaleString()
+                        : "Not available"}
                     </p>
 
                     {payment.paidAt && (
@@ -1455,26 +1428,20 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                         {new Date(payment.paidAt).toLocaleString()}
                       </p>
                     )}
-
-                    {payment.failureReason && (
-                      <p className="payment-note">
-                        <strong>Reason:</strong> {payment.failureReason}
-                      </p>
-                    )}
                   </article>
                 ))
               )}
             </section>
           )}
 
-          {/* STUDENT SERVICE REQUESTS */}
+          {/* STUDENT SERVICES */}
           {dashboardSection === "services" && (
             <section className="student-services-section">
               <div className="dashboard-section-heading">
                 <div>
                   <span className="section-eyebrow">RIHAVO SERVICES</span>
                   <h2>Student Services</h2>
-                  <p>Find service providers for your everyday needs.</p>
+                  <p>Request services for your everyday needs.</p>
                 </div>
 
                 <button
@@ -1515,7 +1482,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
 
                 <form onSubmit={handleCreateServiceRequest}>
                   <label>Service Category</label>
-
                   <select
                     name="serviceCategory"
                     value={serviceForm.serviceCategory}
@@ -1536,7 +1502,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                   </select>
 
                   <label>Request Title</label>
-
                   <input
                     name="title"
                     value={serviceForm.title}
@@ -1547,7 +1512,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                   />
 
                   <label>Description</label>
-
                   <textarea
                     name="description"
                     value={serviceForm.description}
@@ -1558,17 +1522,15 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                   />
 
                   <label>Service Area</label>
-
                   <input
                     name="serviceArea"
                     value={serviceForm.serviceArea}
                     onChange={handleServiceFormChange}
-                    placeholder="Example: Your area or locality"
+                    placeholder="Enter your area or locality"
                     required
                   />
 
                   <label>Complete Address</label>
-
                   <textarea
                     name="serviceAddress"
                     value={serviceForm.serviceAddress}
@@ -1578,7 +1540,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                   />
 
                   <label>Contact Number</label>
-
                   <input
                     type="tel"
                     name="contactNumber"
@@ -1589,7 +1550,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                   />
 
                   <label>Preferred Service Date</label>
-
                   <input
                     type="date"
                     name="preferredDate"
@@ -1614,9 +1574,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                   <div className="dashboard-empty">
                     <span>🛠️</span>
                     <h3>No service requests yet</h3>
-                    <p>
-                      Your submitted service requests will appear here.
-                    </p>
+                    <p>Your submitted requests will appear here.</p>
                   </div>
                 ) : (
                   myServiceRequests.map((request) => {
@@ -1634,12 +1592,12 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                         <span
                           className={`student-service-status ${request.status}`}
                         >
-                          {request.status.replaceAll("_", " ")}
+                          {request.status?.replaceAll("_", " ")}
                         </span>
 
                         <p>
                           <strong>Category:</strong>{" "}
-                          {request.serviceCategory.replaceAll("_", " ")}
+                          {request.serviceCategory?.replaceAll("_", " ")}
                         </p>
 
                         <p>
@@ -1653,9 +1611,11 @@ const handleProfileUpdated = useCallback((updatedUser) => {
 
                         <p>
                           <strong>Preferred Date:</strong>{" "}
-                          {new Date(
-                            request.preferredDate
-                          ).toLocaleDateString()}
+                          {request.preferredDate
+                            ? new Date(
+                                request.preferredDate
+                              ).toLocaleDateString()
+                            : "Not available"}
                         </p>
 
                         <p>
@@ -1663,174 +1623,34 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                           {request.provider?.fullName || "Not assigned"}
                         </p>
 
-                        <p>
-                          <strong>Agreed Charges:</strong>{" "}
-                          {request.agreedCharges === null ||
-                          request.agreedCharges === undefined
-                            ? "Not agreed"
-                            : `PKR ${Number(
-                                request.agreedCharges
-                              ).toLocaleString()}`}
-                        </p>
-
                         <div className="payment-action-card">
                           <p>
-                            <strong>Payment Status:</strong>{" "}
-                            <span
-                              className={`payment-status-text ${
-                                servicePayment?.status || "unpaid"
-                              }`}
-                            >
-                              {servicePayment?.status
-                                ? formatPaymentStatus(
-                                    servicePayment.status
-                                  )
-                                : "Not paid"}
-                            </span>
+                            <strong>Payment:</strong>{" "}
+                            {formatPaymentStatus(servicePayment?.status)}
                           </p>
 
-                          {servicePayment?.status === "paid" ? (
-                            <p>✓ Service payment completed.</p>
-                          ) : request.status === "accepted" &&
-                            Number(request.agreedCharges) > 0 ? (
-                            <button
-                              type="button"
-                              className="pay-now-button"
-                              onClick={() =>
-                                handlePayNow({
-                                  serviceRequestId: request._id,
-                                  sourceId: request._id,
-                                  existingPayment: servicePayment
-                                })
-                              }
-                              disabled={
-                                creatingPaymentId === request._id
-                              }
-                            >
-                              {creatingPaymentId === request._id
-                                ? "Opening checkout..."
-                                : servicePayment?.status === "pending"
-                                  ? "Continue Payment"
-                                  : `Pay Now · PKR ${Number(
-                                      request.agreedCharges
-                                    ).toLocaleString()}`}
-                            </button>
-                          ) : request.status === "accepted" ? (
-                            <p className="payment-note">
-                              Ask the provider to confirm the service charges
-                              before payment.
-                            </p>
-                          ) : (
-                            <p className="payment-note">
-                              Payment becomes available after the provider
-                              accepts the request and confirms charges.
-                              Please pay before the service starts.
-                            </p>
-                          )}
-                        </div>
-
-                        {request.providerResponse && (
-                          <p>
-                            <strong>Provider Response:</strong>{" "}
-                            {request.providerResponse}
-                          </p>
-                        )}
-
-                        {/* SERVICE RATING AND REVIEW */}
-                        {request.status === "completed" && (
-                          <div className="service-review-box">
-                            {request.review ? (
-                              <div className="submitted-review">
-                                <h4>Your Review</h4>
-
-                                <div className="review-stars">
-                                  {"★".repeat(request.review.rating)}
-                                  {"☆".repeat(5 - request.review.rating)}
-                                </div>
-
-                                <p>
-                                  <strong>Rating:</strong>{" "}
-                                  {request.review.rating}/5
-                                </p>
-
-                                {request.review.comment && (
-                                  <p>
-                                    <strong>Your Feedback:</strong>{" "}
-                                    {request.review.comment}
-                                  </p>
-                                )}
-
-                                <span className="review-submitted-label">
-                                  ✓ Review Submitted
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="review-form">
-                                <h4>Rate Your Service Provider ⭐</h4>
-
-                                <p>
-                                  How was your experience with this service?
-                                </p>
-
-                                <label>Choose Rating</label>
-
-                                <select
-                                  value={
-                                    reviewDrafts[request._id]?.rating || "5"
-                                  }
-                                  onChange={(e) =>
-                                    handleReviewChange(
-                                      request._id,
-                                      "rating",
-                                      e.target.value
-                                    )
-                                  }
-                                >
-                                  <option value="5">
-                                    5 - Excellent ⭐⭐⭐⭐⭐
-                                  </option>
-                                  <option value="4">
-                                    4 - Very Good ⭐⭐⭐⭐
-                                  </option>
-                                  <option value="3">3 - Good ⭐⭐⭐</option>
-                                  <option value="2">2 - Fair ⭐⭐</option>
-                                  <option value="1">1 - Poor ⭐</option>
-                                </select>
-
-                                <label>Write Your Review</label>
-
-                                <textarea
-                                  placeholder="Share your experience with this provider..."
-                                  maxLength={1000}
-                                  value={
-                                    reviewDrafts[request._id]?.comment || ""
-                                  }
-                                  onChange={(e) =>
-                                    handleReviewChange(
-                                      request._id,
-                                      "comment",
-                                      e.target.value
-                                    )
-                                  }
-                                />
-
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleSubmitReview(request._id)
-                                  }
-                                  disabled={
-                                    reviewSubmittingId === request._id
-                                  }
-                                >
-                                  {reviewSubmittingId === request._id
-                                    ? "Submitting..."
-                                    : "Submit Review"}
-                                </button>
-                              </div>
+                          {request.agreedCharges &&
+                            servicePayment?.status !== "paid" && (
+                              <button
+                                type="button"
+                                className="pay-now-button"
+                                disabled={
+                                  creatingPaymentId === request._id
+                                }
+                                onClick={() =>
+                                  handlePayNow({
+                                    serviceRequestId: request._id,
+                                    sourceId: request._id,
+                                    existingPayment: servicePayment
+                                  })
+                                }
+                              >
+                                {creatingPaymentId === request._id
+                                  ? "Processing..."
+                                  : "Pay Now"}
+                              </button>
                             )}
-                          </div>
-                        )}
+                        </div>
 
                         {request.status === "pending" && (
                           <button
@@ -1842,6 +1662,59 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                             Cancel Request
                           </button>
                         )}
+
+                        {request.status === "completed" && (
+                          <div className="service-review-form">
+                            <h4>Rate This Service</h4>
+
+                            <select
+                              value={
+                                reviewDrafts[request._id]?.rating || "5"
+                              }
+                              onChange={(e) =>
+                                handleReviewChange(
+                                  request._id,
+                                  "rating",
+                                  e.target.value
+                                )
+                              }
+                            >
+                              <option value="5">★★★★★ Excellent</option>
+                              <option value="4">★★★★☆ Very Good</option>
+                              <option value="3">★★★☆☆ Good</option>
+                              <option value="2">★★☆☆☆ Fair</option>
+                              <option value="1">★☆☆☆☆ Poor</option>
+                            </select>
+
+                            <textarea
+                              placeholder="Write your feedback..."
+                              value={
+                                reviewDrafts[request._id]?.comment || ""
+                              }
+                              onChange={(e) =>
+                                handleReviewChange(
+                                  request._id,
+                                  "comment",
+                                  e.target.value
+                                )
+                              }
+                            />
+
+                            <button
+                              type="button"
+                              disabled={
+                                reviewSubmittingId === request._id
+                              }
+                              onClick={() =>
+                                handleSubmitReview(request._id)
+                              }
+                            >
+                              {reviewSubmittingId === request._id
+                                ? "Submitting..."
+                                : "Submit Review"}
+                            </button>
+                          </div>
+                        )}
                       </article>
                     );
                   })
@@ -1849,8 +1722,7 @@ const handleProfileUpdated = useCallback((updatedUser) => {
               </div>
             </section>
           )}
-
-          {/* HOSTEL DISCOVERY */}
+                    {/* HOSTEL DISCOVERY */}
           {dashboardSection === "hostels" && (
             <section className="hostel-discovery-section">
               <div className="dashboard-section-heading">
@@ -1893,19 +1765,6 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                 </div>
 
                 <div>
-                  <label>Accommodation</label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                  >
-                    <option value="">All Categories</option>
-                    <option value="male">Boys</option>
-                    <option value="female">Girls</option>
-                    <option value="both">Both</option>
-                  </select>
-                </div>
-
-                <div>
                   <label>Room Type</label>
                   <select
                     value={roomType}
@@ -1920,53 +1779,22 @@ const handleProfileUpdated = useCallback((updatedUser) => {
                 </div>
 
                 <div>
-                  <label>Minimum Rent (PKR)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="Minimum"
-                    value={minRent}
-                    onChange={(e) => setMinRent(e.target.value)}
-                  />
-                </div>
-
-                <div>
                   <label>Maximum Rent (PKR)</label>
                   <input
                     type="number"
-                    min="0"
-                    placeholder="Maximum"
+                    placeholder="Maximum budget"
                     value={maxRent}
                     onChange={(e) => setMaxRent(e.target.value)}
                   />
                 </div>
 
-                <div>
-                  <label>Sort Results</label>
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                  >
-                    <option value="">Recommended</option>
-                    <option value="low">Lowest Price</option>
-                    <option value="high">Highest Price</option>
-                    <option value="newest">Newest Listings</option>
-                  </select>
-                </div>
-
                 <button
-                  className="reset-filter-btn"
+                  className="clear-filters-btn"
                   onClick={resetFilters}
                 >
-                  Reset Filters
+                  Clear Filters
                 </button>
               </div>
-
-              {/* GOOGLE MAP - HOSTEL LOCATIONS */}
-              <GoogleHostelMap
-                hostels={displayedHostels}
-                onViewHostel={setSelectedHostel}
-              />
 
               <div className="hostel-tabs">
                 <button
@@ -2122,14 +1950,14 @@ const handleProfileUpdated = useCallback((updatedUser) => {
         <small>© 2026 RIHAVO. All rights reserved.</small>
       </footer>
 
-      {/* AI ASSISTANT FLOATING WIDGET */}
+      {/* AI ASSISTANT */}
       <RihavoAIAgent />
 
-<ChatWidget
-  initialHostelId={chatHostelId}
-  onInitialHostelHandled={() => setChatHostelId("")}
-/>
-
+      {/* CHAT WIDGET */}
+      <ChatWidget
+        initialHostelId={chatHostelId}
+        onInitialHostelHandled={() => setChatHostelId("")}
+      />
     </div>
   );
 }

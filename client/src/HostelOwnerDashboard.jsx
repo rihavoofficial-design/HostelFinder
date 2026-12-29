@@ -4,6 +4,7 @@ import ChatWidget from "./components/ChatWidget";
 
 const API = "https://rihavo-api.vercel.app/api";
 
+
 const initialForm = {
   hostelName: "",
   description: "",
@@ -82,6 +83,8 @@ function HostelOwnerDashboard({ onLogout }) {
 
   const [offlineForm, setOfflineForm] = useState(emptyOffline);
   const [offlineSaving, setOfflineSaving] = useState(false);
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // =====================================
   // COMMON FUNCTIONS
@@ -844,6 +847,14 @@ function HostelOwnerDashboard({ onLogout }) {
           <span>Owner Portal</span>
         </div>
 
+        <button
+  className="owner-menu-toggle"
+  onClick={() => setSidebarOpen(!sidebarOpen)}
+  aria-label="Toggle navigation"
+>
+  {sidebarOpen ? "✕" : "☰"}
+</button>
+
         <div className="owner-header-actions">
           <span className="owner-header-label">
             Hostel Management
@@ -888,26 +899,29 @@ function HostelOwnerDashboard({ onLogout }) {
 
         {/* NAVIGATION */}
 
-        <nav className="owner-navigation">
-          {navItems.map(([section, label]) => (
-            <button
-              key={section}
-              className={
-                activeSection === section ? "active" : ""
-              }
-              onClick={() => handleNavigation(section)}
-            >
-              {label}
+<nav
+  className={`owner-navigation ${sidebarOpen ? "sidebar-open" : ""}`}
+>
+  {navItems.map(([section, label]) => (
+    <button
+      key={section}
+      className={activeSection === section ? "active" : ""}
+      onClick={() => {
+        handleNavigation(section);
+        setSidebarOpen(false);
+      }}
+    >
+      {label}
 
-              {section === "bed-sharing" &&
-                stats.pendingBedListings > 0 && (
-                  <span className="owner-nav-count">
-                    {stats.pendingBedListings}
-                  </span>
-                )}
-            </button>
-          ))}
-        </nav>
+      {section === "bed-sharing" &&
+        stats.pendingBedListings > 0 && (
+          <span className="owner-nav-count">
+            {stats.pendingBedListings}
+          </span>
+        )}
+    </button>
+  ))}
+</nav>
 
         {/* =====================================
             OVERVIEW

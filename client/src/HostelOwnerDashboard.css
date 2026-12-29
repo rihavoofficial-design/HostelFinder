@@ -1327,3 +1327,149 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* =====================================
+   OWNER SIDEBAR & RESPONSIVE NAVIGATION
+===================================== */
+
+.owner-menu-toggle {
+  display: none;
+  border: 1px solid var(--owner-border);
+  background: rgba(242, 185, 95, 0.1);
+  color: var(--owner-gold-light);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.owner-header {
+  justify-content: flex-start;
+}
+
+.owner-brand {
+  margin-right: auto;
+}
+
+.owner-header-actions {
+  margin-left: auto;
+}
+
+.owner-navigation {
+  position: fixed;
+  z-index: 100;
+  top: 82px;
+  left: 0;
+  bottom: 0;
+  width: 250px;
+  margin: 0;
+  padding: 25px 14px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+  overflow-y: auto;
+  background: rgba(9, 16, 12, 0.97);
+  backdrop-filter: blur(20px);
+  border: none;
+  border-right: 1px solid var(--owner-border);
+  border-radius: 0;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.2);
+}
+
+.owner-navigation button {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.owner-navigation button.active {
+  border-left: 3px solid var(--owner-gold);
+}
+
+.owner-content {
+  max-width: none;
+  width: calc(100% - 250px);
+  margin-left: 250px;
+  padding: 35px 35px 65px;
+}
+
+.owner-nav-count {
+  float: right;
+  background: var(--owner-gold);
+  color: #21180c;
+  border-radius: 20px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.owner-listing-card,
+.owner-booking-card,
+.owner-room-card {
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.owner-listing-card:hover,
+.owner-booking-card:hover,
+.owner-room-card:hover {
+  transform: translateY(-4px);
+}
+
+/* TABLET & MOBILE */
+
+@media (max-width: 850px) {
+  .owner-menu-toggle {
+    display: block;
+    order: -1;
+  }
+
+  .owner-header {
+    gap: 12px;
+  }
+
+  .owner-navigation {
+    top: 0;
+    width: 270px;
+    padding-top: 95px;
+    transform: translateX(-105%);
+    transition: transform 0.3s ease;
+  }
+
+  .owner-navigation.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .owner-content {
+    width: 100%;
+    margin-left: 0;
+    padding: 25px 18px 50px;
+  }
+}
+
+@media (max-width: 600px) {
+  .owner-header {
+    padding: 14px;
+  }
+
+  .owner-brand h2 {
+    font-size: 22px;
+  }
+
+  .owner-header-actions {
+    width: auto;
+    margin-left: auto;
+  }
+
+  .owner-header-actions button {
+    flex: initial;
+    padding: 9px 13px;
+  }
+
+  .owner-content {
+    padding: 22px 13px 40px;
+  }
+}

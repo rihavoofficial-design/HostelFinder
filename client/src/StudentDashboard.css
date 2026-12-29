@@ -1001,3 +1001,467 @@
     transition-duration: .01ms !important;
   }
 }
+/* =====================================================
+   RIHAVO — STUDENT DASHBOARD
+   PREMIUM BLACK & GOLD THEME
+   ===================================================== */
+
+.dashboard-page {
+  --sd-forest: #f2b95f;
+  --sd-forest-deep: #ffe2a0;
+  --sd-emerald: #c18b3d;
+  --sd-teal: #d4a34e;
+  --sd-gold: #f2b95f;
+  --sd-gold-soft: #ffe2a0;
+  --sd-ink: #f5f5ef;
+  --sd-muted: #a7b1aa;
+  --sd-paper: #101713;
+  --sd-line: rgba(242, 185, 95, 0.19);
+  --sd-glass: rgba(25, 33, 28, 0.88);
+  --sd-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+
+  color: var(--sd-ink);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(242,185,95,.08), transparent 25rem),
+    radial-gradient(circle at 90% 35%, rgba(54,189,140,.05), transparent 25rem),
+    linear-gradient(145deg, #080b09, #101713 55%, #080b09);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* HEADER */
+
+.dashboard-page .dashboard-header {
+  background:
+    radial-gradient(circle at 75% -20%, rgba(242,185,95,.13), transparent 19rem),
+    linear-gradient(112deg, #080b09, #151e18 60%, #101713);
+  border-bottom: 1px solid var(--sd-line);
+  box-shadow: 0 10px 30px rgba(0,0,0,.3);
+}
+
+.dashboard-page .dashboard-header::after {
+  background: linear-gradient(90deg, transparent, #f2b95f, transparent);
+}
+
+.dashboard-page .dashboard-brand-copy h2,
+.dashboard-page .dashboard-brand h2 {
+  color: #fff;
+}
+
+.dashboard-page .dashboard-brand small {
+  color: #a7b1aa;
+}
+
+.dashboard-page .dashboard-brand-mark {
+  border-color: var(--sd-line);
+  background: rgba(242,185,95,.08);
+}
+
+.dashboard-page .dashboard-user-name {
+  color: #f5f5ef;
+}
+
+.dashboard-page .dashboard-header-right > button {
+  border-color: var(--sd-line);
+  color: var(--sd-gold-soft);
+  background: rgba(242,185,95,.08);
+}
+
+.dashboard-page .dashboard-header-right > button:hover {
+  color: #17120a;
+  background: var(--sd-gold);
+}
+
+/* WELCOME SECTION */
+
+.dashboard-page .dashboard-welcome {
+  background:
+    radial-gradient(circle at 84% 20%, rgba(242,201,119,.13), transparent 13rem),
+    linear-gradient(115deg, #101713, #18271e 60%, #26372a);
+}
+
+.dashboard-page .dashboard-welcome h1 {
+  color: #fff;
+}
+
+.dashboard-page .dashboard-welcome p {
+  color: #b8c0b9;
+}
+
+.dashboard-page .welcome-tag {
+  color: var(--sd-gold-soft);
+  border-color: var(--sd-line);
+  background: rgba(242,185,95,.08);
+}
+
+/* NAVIGATION */
+
+.dashboard-page .student-dashboard-nav {
+  border-color: var(--sd-line);
+  background: rgba(16,23,19,.96);
+  box-shadow: 0 14px 34px rgba(0,0,0,.3);
+}
+
+.dashboard-page .student-dashboard-nav button {
+  color: #b0bbb3;
+}
+
+.dashboard-page .student-dashboard-nav button:hover {
+  color: var(--sd-gold);
+  border-color: var(--sd-line);
+  background: rgba(242,185,95,.07);
+}
+
+.dashboard-page .student-dashboard-nav button.active {
+  color: #17120a;
+  border-color: var(--sd-gold);
+  background: linear-gradient(135deg, #d9a64e, #ffe2a0);
+  box-shadow: 0 7px 18px rgba(0,0,0,.25);
+}
+
+.dashboard-page .student-nav-icon {
+  color: var(--sd-gold);
+  background: rgba(242,185,95,.12);
+}
+
+/* SECTION HEADINGS */
+
+.dashboard-page .student-view-heading h2,
+.dashboard-page .dashboard-section-heading h2,
+.dashboard-page .hostel-results-heading h2,
+.dashboard-page .overview-inspiration-heading h2 {
+  color: #f5f5ef;
+}
+
+.dashboard-page .student-view-heading p,
+.dashboard-page .dashboard-section-heading p,
+.dashboard-page .overview-inspiration-heading p {
+  color: #a7b1aa;
+}
+
+/* CARDS AND GLASS PANELS */
+
+.dashboard-page .dashboard-card,
+.dashboard-page .student-overview-action,
+.dashboard-page .overview-inspiration-card,
+.dashboard-page .hostel-search-panel,
+.dashboard-page .my-booking-card,
+.dashboard-page .payment-action-card,
+.dashboard-page .payment-history-card,
+.dashboard-page .student-service-form-card,
+.dashboard-page .student-service-request-card,
+.dashboard-page .service-review-box,
+.dashboard-page .dashboard-empty,
+.dashboard-page .dashboard-error,
+.dashboard-page .dashboard-message,
+.dashboard-page .google-hostel-map,
+.dashboard-page .student-feature-view > .transport-options,
+.dashboard-page .student-feature-view > .transport-container {
+  border-color: var(--sd-line);
+  background: rgba(25,33,28,.9);
+  box-shadow: 0 18px 40px rgba(0,0,0,.23);
+}
+
+.dashboard-page .dashboard-card p {
+  color: #a7b1aa;
+}
+
+.dashboard-page .dashboard-card h3 {
+  color: var(--sd-gold);
+}
+
+.dashboard-page .dashboard-card-icon,
+.dashboard-page .student-overview-action-icon {
+  color: var(--sd-gold);
+  border-color: var(--sd-line);
+  background: rgba(242,185,95,.09);
+  box-shadow: none;
+}
+
+.dashboard-page .student-overview-action {
+  color: #f5f5ef;
+}
+
+.dashboard-page .student-overview-action strong {
+  color: var(--sd-gold-soft);
+}
+
+.dashboard-page .student-overview-action small {
+  color: #a7b1aa;
+}
+
+/* OVERVIEW HERO */
+
+.dashboard-page .overview-living-hero {
+  border-color: var(--sd-line);
+  background:
+    radial-gradient(circle at 80% 0%, rgba(242,214,151,.12), transparent 17rem),
+    linear-gradient(120deg, #101713, #1c2a20 65%, #26372a);
+  box-shadow: 0 20px 44px rgba(0,0,0,.3);
+}
+
+.dashboard-page .overview-living-content h2 {
+  color: #fff;
+}
+
+.dashboard-page .overview-living-content p {
+  color: #c1c9c2;
+}
+
+.dashboard-page .overview-living-content button,
+.dashboard-page .overview-inspiration-heading button {
+  color: #17120a;
+  border-color: var(--sd-gold);
+  background: linear-gradient(135deg, #d9a64e, #ffe2a0);
+}
+
+/* INSPIRATION CARDS */
+
+.dashboard-page .overview-inspiration-info {
+  background: #19211c;
+}
+
+.dashboard-page .overview-inspiration-info h3 {
+  color: #f5f5ef;
+}
+
+.dashboard-page .overview-inspiration-info p,
+.dashboard-page .overview-image-disclaimer {
+  color: #a7b1aa;
+}
+
+/* SEARCH PANEL AND INPUTS */
+
+.dashboard-page .hostel-search-panel label,
+.dashboard-page .student-service-form-card label,
+.dashboard-page .review-form label {
+  color: #d6bd8c;
+}
+
+.dashboard-page .hostel-search-panel input,
+.dashboard-page .hostel-search-panel select,
+.dashboard-page .student-service-form-card input,
+.dashboard-page .student-service-form-card select,
+.dashboard-page .student-service-form-card textarea,
+.dashboard-page .review-form select,
+.dashboard-page .review-form textarea {
+  color: #f5f5ef;
+  border-color: var(--sd-line);
+  background: #101713;
+}
+
+.dashboard-page .hostel-search-panel input::placeholder,
+.dashboard-page .student-service-form-card input::placeholder,
+.dashboard-page .student-service-form-card textarea::placeholder {
+  color: #89958c;
+}
+
+.dashboard-page .hostel-search-panel input:focus,
+.dashboard-page .hostel-search-panel select:focus,
+.dashboard-page .student-service-form-card input:focus,
+.dashboard-page .student-service-form-card select:focus,
+.dashboard-page .student-service-form-card textarea:focus,
+.dashboard-page .review-form select:focus,
+.dashboard-page .review-form textarea:focus {
+  border-color: var(--sd-gold);
+  background: #151e18;
+  box-shadow: 0 0 0 4px rgba(242,185,95,.1);
+}
+
+/* BUTTONS */
+
+.dashboard-page .hostel-search-panel button,
+.dashboard-page .hostel-tabs button,
+.dashboard-page .hostel-card-bottom button,
+.dashboard-page .dashboard-empty button,
+.dashboard-page .dashboard-error button,
+.dashboard-page .student-service-form-card form button,
+.dashboard-page .review-form button,
+.dashboard-page .pay-now-button,
+.dashboard-page .payment-refresh-button,
+.dashboard-page .refresh-bookings-btn {
+  color: #17120a;
+  border-color: var(--sd-gold);
+  background: linear-gradient(135deg, #d9a64e, #ffe2a0);
+  box-shadow: 0 7px 16px rgba(0,0,0,.2);
+}
+
+.dashboard-page .hostel-search-panel button:hover,
+.dashboard-page .hostel-tabs button:hover,
+.dashboard-page .hostel-card-bottom button:hover,
+.dashboard-page .dashboard-empty button:hover,
+.dashboard-page .dashboard-error button:hover,
+.dashboard-page .student-service-form-card form button:hover,
+.dashboard-page .review-form button:hover,
+.dashboard-page .pay-now-button:hover,
+.dashboard-page .payment-refresh-button:hover,
+.dashboard-page .refresh-bookings-btn:hover {
+  color: #17120a;
+  background: #ffe2a0;
+}
+
+.dashboard-page .hostel-tabs button {
+  color: #d0d7d0;
+  background: #19211c;
+  border-color: var(--sd-line);
+}
+
+.dashboard-page .hostel-tabs button.active {
+  color: #17120a;
+  background: linear-gradient(135deg, #d9a64e, #ffe2a0);
+}
+
+/* HOSTEL CARDS */
+
+.dashboard-page .dashboard-hostel-card {
+  border-color: var(--sd-line);
+  background: #19211c;
+  box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+
+.dashboard-page .dashboard-hostel-card:hover {
+  border-color: rgba(242,185,95,.55);
+}
+
+.dashboard-page .hostel-card-body {
+  background: #19211c;
+}
+
+.dashboard-page .hostel-card-location {
+  color: var(--sd-gold);
+}
+
+.dashboard-page .hostel-card-body h3 {
+  color: #f5f5ef;
+}
+
+.dashboard-page .hostel-card-description {
+  color: #a7b1aa;
+}
+
+.dashboard-page .hostel-card-tags span {
+  color: #e3c88f;
+  border-color: var(--sd-line);
+  background: rgba(242,185,95,.07);
+}
+
+.dashboard-page .hostel-card-bottom small {
+  color: #a7b1aa;
+}
+
+.dashboard-page .hostel-card-bottom strong {
+  color: var(--sd-gold);
+}
+
+/* BOOKINGS AND PAYMENTS */
+
+.dashboard-page .my-booking-card h3,
+.dashboard-page .payment-history-card h3 {
+  color: #f5f5ef;
+}
+
+.dashboard-page .my-booking-card p,
+.dashboard-page .payment-history-card p,
+.dashboard-page .student-service-request-card p {
+  color: #b0bbb3;
+}
+
+.dashboard-page .my-booking-card p strong,
+.dashboard-page .payment-history-card p strong,
+.dashboard-page .student-service-request-card p strong {
+  color: var(--sd-gold-soft);
+}
+
+.dashboard-page .payment-action-card {
+  background: rgba(242,185,95,.06);
+}
+
+.dashboard-page .payment-history-card {
+  background: #19211c;
+}
+
+/* STUDENT SERVICES */
+
+.dashboard-page .student-service-form-card h3,
+.dashboard-page .student-service-requests > h3,
+.dashboard-page .student-service-request-card h3 {
+  color: var(--sd-gold-soft);
+}
+
+.dashboard-page .service-review-box {
+  background: rgba(242,185,95,.05);
+}
+
+.dashboard-page .review-form h4,
+.dashboard-page .submitted-review h4 {
+  color: var(--sd-gold-soft);
+}
+
+.dashboard-page .review-form p {
+  color: #a7b1aa;
+}
+
+/* EMPTY AND ERROR STATES */
+
+.dashboard-page .dashboard-empty h3 {
+  color: var(--sd-gold-soft);
+}
+
+.dashboard-page .dashboard-empty p,
+.dashboard-page .dashboard-error p {
+  color: #a7b1aa;
+}
+
+.dashboard-page .dashboard-message {
+  color: #f5f5ef;
+}
+
+.dashboard-page .dashboard-error {
+  border-color: rgba(239,119,119,.3);
+  background: rgba(100,35,35,.2);
+}
+
+/* FOOD FEATURE */
+
+.dashboard-page .food-card {
+  background: #19211c !important;
+}
+
+.dashboard-page .food-card h3,
+.dashboard-page .food-section-heading h2 {
+  color: var(--sd-gold-soft) !important;
+}
+
+.dashboard-page .food-delivery-box {
+  background: #19211c !important;
+  border-color: var(--sd-line) !important;
+}
+
+/* FOOTER */
+
+.dashboard-page .dashboard-footer {
+  border-color: var(--sd-line);
+  background: linear-gradient(110deg, #080b09, #17231b);
+}
+
+.dashboard-page .dashboard-footer h2 {
+  color: var(--sd-gold-soft);
+}
+
+.dashboard-page .dashboard-footer p {
+  color: #b0bbb3;
+}
+
+/* RESPONSIVE FIX */
+
+@media (max-width: 760px) {
+  .dashboard-page .student-dashboard-nav {
+    background: rgba(16,23,19,.97);
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-page .dashboard-header {
+    background: #101713;
+  }
+}
