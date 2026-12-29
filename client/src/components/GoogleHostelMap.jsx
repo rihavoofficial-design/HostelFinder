@@ -15,16 +15,6 @@ function loadGoogleMaps(apiKey) {
   if (window.google?.maps?.importLibrary) {
     return Promise.resolve(window.google.maps);
   }
-function loadGoogleMaps(apiKey) {
-  if (!apiKey) {
-    return Promise.reject(
-      new Error("Google Maps Demo API Key missing hai.")
-    );
-  }
-
-  if (window.google?.maps?.importLibrary) {
-    return Promise.resolve(window.google.maps);
-  }
 
   if (googleMapsLoaderPromise) {
     return googleMapsLoaderPromise;
@@ -72,53 +62,7 @@ function loadGoogleMaps(apiKey) {
 
   return googleMapsLoaderPromise;
 }
-  if (googleMapsLoaderPromise) {
-    return googleMapsLoaderPromise;
-  }
-
-  googleMapsLoaderPromise = new Promise((resolve, reject) => {
-    const callbackName = "__rihavoGoogleMapsCallback";
-
-    window[callbackName] = () => {
-      delete window[callbackName];
-
-      if (window.google?.maps?.importLibrary) {
-        resolve(window.google.maps);
-      } else {
-        googleMapsLoaderPromise = null;
-
-        reject(
-          new Error("Google Maps importLibrary available nahi hai.")
-        );
-      }
-    };
-
-    const script = document.createElement("script");
-
-    script.src =
-      `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}` +
-      `&v=weekly&loading=async&callback=${callbackName}`;
-
-    script.async = true;
-    script.defer = true;
-
-    script.onerror = () => {
-      delete window[callbackName];
-      googleMapsLoaderPromise = null;
-
-      reject(
-        new Error(
-          "Google Maps script load nahi hui. Internet aur Demo API Key check karein."
-        )
-      );
-    };
-
-    document.head.appendChild(script);
-  });
-
-  return googleMapsLoaderPromise;
-}
-
+ 
 function numberOrNull(value) {
   if (value === null || value === undefined || value === "") return null;
 

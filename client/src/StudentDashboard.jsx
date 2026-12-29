@@ -1737,6 +1737,10 @@ function StudentDashboard({ onLogout, initialSearch = "" }) {
                 </div>
               </div>
 
+              <GoogleHostelMap
+  hostels={displayedHostels}
+/>
+
               <div className="hostel-search-panel">
                 <div className="search-input-wrap">
                   <label>Search</label>
