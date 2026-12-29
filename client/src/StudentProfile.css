@@ -906,3 +906,96 @@
     scroll-behavior: auto !important;
   }
 }
+/* Profile Picture Upload */
+.sp-image-upload {
+  margin-top: 8px;
+}
+
+.sp-upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.sp-upload-avatar {
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #252525;
+  border: 2px solid #c9a227;
+  color: #d4af37;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.sp-upload-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-upload-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.sp-upload-info strong {
+  overflow-wrap: anywhere;
+}
+
+.sp-upload-info small {
+  color: #aaa;
+}
+
+.sp-upload-button,
+.sp-upload-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid #c9a227;
+  background: transparent;
+  color: #d4af37;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sp-upload-button input {
+  display: none;
+}
+
+.sp-upload-submit {
+  background: #c9a227;
+  color: #111;
+}
+
+.sp-upload-button:hover,
+.sp-upload-submit:hover {
+  opacity: 0.85;
+}
+
+.sp-upload-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 550px) {
+  .sp-upload-preview {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

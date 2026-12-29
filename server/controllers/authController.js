@@ -1,6 +1,8 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const cloudinary = require("../config/cloudinary");
+const { Readable } = require("stream");
 
 // Generate JWT Token
 const generateToken = (user) => {
@@ -236,6 +238,86 @@ const getCurrentUser = async (req, res) => {
 
 
 // =====================================
+// UPLOAD PROFILE PICTURE
+// =====================================
+
+const uploadProfilePicture = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select an image."
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found."
+      });
+    }
+
+    const uploadResult = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        {
+          folder: "rihavo/profile-pictures",
+          resource_type: "image"
+        },
+        (error, result) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        }
+      );
+
+      Readable.from(req.file.buffer).pipe(stream);
+    });
+
+    // Delete previous Cloudinary image when replacing it
+    if (user.profilePicture) {
+      try {
+        const previousUrl = user.profilePicture;
+        const match = previousUrl.match(
+          /\/rihavo\/profile-pictures\/([^/.]+)\./
+        );
+
+        if (match) {
+          await cloudinary.uploader.destroy(
+            `rihavo/profile-pictures/${match[1]}`
+          );
+        }
+      } catch (deleteError) {
+        console.error("Old Profile Image Delete Error:", deleteError);
+      }
+    }
+
+    user.profilePicture = uploadResult.secure_url;
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile picture uploaded successfully!",
+      profilePicture: user.profilePicture,
+      user: formatUser(user)
+    });
+
+  } catch (error) {
+    console.error("Profile Picture Upload Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Unable to upload profile picture."
+    });
+  }
+};
+
+
+// =====================================
 // UPDATE USER PROFILE
 // =====================================
 
@@ -250,7 +332,6 @@ const updateUserProfile = async (req, res) => {
       });
     }
 
-    // Only permitted profile fields can be updated.
     const allowedFields = [
       "fullName",
       "phone",
@@ -359,5 +440,6 @@ module.exports = {
   registerUser,
   loginUser,
   getCurrentUser,
-  updateUserProfile
+  updateUserProfile,
+  uploadProfilePicture
 };

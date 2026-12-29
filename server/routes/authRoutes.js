@@ -5,10 +5,12 @@ const {
   registerUser,
   loginUser,
   getCurrentUser,
-  updateUserProfile
+  updateUserProfile,
+  uploadProfilePicture
 } = require("../controllers/authController");
 
 const { protect } = require("../middleware/authMiddleware");
+const uploadProfileImage = require("../middleware/uploadProfileImage");
 
 // Registration
 router.post("/register", registerUser);
@@ -21,5 +23,13 @@ router.get("/me", protect, getCurrentUser);
 
 // Update Student Profile
 router.put("/profile", protect, updateUserProfile);
+
+// Upload Profile Picture
+router.post(
+  "/profile-picture",
+  protect,
+  uploadProfileImage.single("profilePicture"),
+  uploadProfilePicture
+);
 
 module.exports = router;

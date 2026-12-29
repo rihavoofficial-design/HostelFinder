@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./StudentProfile.css";
 
 const API_URL = "https://rihavo-api.vercel.app";
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const emptyProfile = {
   fullName: "",
@@ -49,6 +50,9 @@ function StudentProfile({ user, onProfileUpdated }) {
   const [form, setForm] = useState(getFormData(user));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [previewImage, setPreviewImage] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -86,7 +90,7 @@ function StudentProfile({ user, onProfileUpdated }) {
           setProfile(data.user);
           setForm(getFormData(data.user));
           setAvatarFailed(false);
-          onProfileUpdated(data.user);
+          onProfileUpdated?.(data.user);
         }
       } catch (err) {
         if (isMounted) {
@@ -106,6 +110,15 @@ function StudentProfile({ user, onProfileUpdated }) {
     };
   }, [onProfileUpdated]);
 
+  // Clean up temporary preview URL
+  useEffect(() => {
+    if (!previewImage) return;
+
+    return () => {
+      URL.revokeObjectURL(previewImage);
+    };
+  }, [previewImage]);
+
   // Handle form inputs
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -116,7 +129,88 @@ function StudentProfile({ user, onProfileUpdated }) {
     }));
   };
 
-  // Save profile to MongoDB
+  // Select profile picture
+  const handleImageSelect = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    setError("");
+    setMessage("");
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please select a JPG, PNG or WEBP image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("Image size must be 5 MB or less.");
+      e.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setPreviewImage(URL.createObjectURL(file));
+    setAvatarFailed(false);
+  };
+
+  // Upload profile picture to Cloudinary through backend
+  const handleImageUpload = async () => {
+    if (!selectedImage) {
+      setError("Please select an image first.");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setError("Your session has expired. Please login again.");
+      return;
+    }
+
+    try {
+      setUploadingImage(true);
+      setError("");
+      setMessage("");
+
+      const formData = new FormData();
+      formData.append("profilePicture", selectedImage);
+
+      const response = await fetch(`${API_URL}/api/auth/profile-picture`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to upload profile picture.");
+      }
+
+      const updatedUser = data.user;
+
+      setProfile(updatedUser);
+      setForm(getFormData(updatedUser));
+      setSelectedImage(null);
+      setPreviewImage("");
+      setAvatarFailed(false);
+      setMessage("Profile picture uploaded successfully!");
+
+      onProfileUpdated?.(updatedUser);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  // Save profile details
   const handleSave = async (e) => {
     e.preventDefault();
 
@@ -156,7 +250,7 @@ function StudentProfile({ user, onProfileUpdated }) {
       setIsEditing(false);
       setMessage("Your profile has been updated successfully!");
 
-      onProfileUpdated(data.user);
+      onProfileUpdated?.(data.user);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -166,6 +260,8 @@ function StudentProfile({ user, onProfileUpdated }) {
 
   const handleCancel = () => {
     setForm(getFormData(profile));
+    setSelectedImage(null);
+    setPreviewImage("");
     setIsEditing(false);
     setError("");
     setMessage("");
@@ -178,6 +274,8 @@ function StudentProfile({ user, onProfileUpdated }) {
       </div>
     );
   }
+
+  const avatarSource = previewImage || profile.profilePicture;
 
   return (
     <section className="student-profile-page">
@@ -208,9 +306,9 @@ function StudentProfile({ user, onProfileUpdated }) {
         <aside className="sp-sidebar-card">
 
           <div className="sp-avatar">
-            {profile.profilePicture && !avatarFailed ? (
+            {avatarSource && !avatarFailed ? (
               <img
-                src={profile.profilePicture}
+                src={avatarSource}
                 alt="Student profile"
                 onError={() => setAvatarFailed(true)}
               />
@@ -389,20 +487,58 @@ function StudentProfile({ user, onProfileUpdated }) {
                 />
               </div>
 
-              <div className="sp-field sp-full-width">
-                <label>Profile Picture URL</label>
-                <input
-                  type="url"
-                  name="profilePicture"
-                  value={form.profilePicture}
-                  onChange={(e) => {
-                    handleChange(e);
-                    setAvatarFailed(false);
-                  }}
-                  placeholder="Paste a public image URL"
-                />
+              {/* PROFILE IMAGE UPLOAD */}
+              <div className="sp-field sp-full-width sp-image-upload">
+                <label>Profile Picture</label>
+
+                <div className="sp-upload-preview">
+                  <div className="sp-upload-avatar">
+                    {avatarSource && !avatarFailed ? (
+                      <img
+                        src={avatarSource}
+                        alt="Profile preview"
+                        onError={() => setAvatarFailed(true)}
+                      />
+                    ) : (
+                      <span>{getInitials(profile.fullName)}</span>
+                    )}
+                  </div>
+
+                  <div className="sp-upload-info">
+                    <strong>
+                      {selectedImage ? selectedImage.name : "Choose your photo"}
+                    </strong>
+
+                    <small>
+                      JPG, PNG or WEBP · Maximum 5 MB
+                    </small>
+
+                    <label className="sp-upload-button">
+                      Choose Image
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleImageSelect}
+                        disabled={uploadingImage}
+                      />
+                    </label>
+
+                    {selectedImage && (
+                      <button
+                        type="button"
+                        className="sp-upload-submit"
+                        onClick={handleImageUpload}
+                        disabled={uploadingImage}
+                      >
+                        {uploadingImage ? "Uploading..." : "Upload Photo"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 <small>
-                  Paste a public image link to display your profile picture.
+                  Select a photo from your laptop or mobile device.
+                  Upload it before saving your other profile details.
                 </small>
               </div>
 
@@ -412,7 +548,7 @@ function StudentProfile({ user, onProfileUpdated }) {
                   type="button"
                   className="sp-cancel-button"
                   onClick={handleCancel}
-                  disabled={saving}
+                  disabled={saving || uploadingImage}
                 >
                   Cancel
                 </button>
@@ -420,7 +556,7 @@ function StudentProfile({ user, onProfileUpdated }) {
                 <button
                   type="submit"
                   className="sp-save-button"
-                  disabled={saving}
+                  disabled={saving || uploadingImage}
                 >
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
