@@ -855,6 +855,9 @@ function HostelOwnerDashboard({ onLogout }) {
   {sidebarOpen ? "✕" : "☰"}
 </button>
 
+
+      
+
         <div className="owner-header-actions">
           <span className="owner-header-label">
             Hostel Management
@@ -922,6 +925,15 @@ function HostelOwnerDashboard({ onLogout }) {
     </button>
   ))}
 </nav>
+
+{/* Sidebar Overlay */}
+{sidebarOpen && (
+  <div
+    className="owner-sidebar-overlay"
+    onClick={() => setSidebarOpen(false)}
+  />
+)}
+
 
         {/* =====================================
             OVERVIEW
