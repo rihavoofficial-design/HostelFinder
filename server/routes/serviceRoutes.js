@@ -7,6 +7,11 @@ const {
   getAvailableServiceRequests,
   getProviderServiceRequests,
   respondToServiceRequest,
+  submitQuotation,
+  getStudentQuotations,
+  acceptQuotation,
+  withdrawQuotation,
+  getProviderQuotations,
   updateServiceProgress,
   cancelServiceRequest
 } = require("../controllers/serviceController");
@@ -16,7 +21,11 @@ const {
   authorizeRoles
 } = require("../middleware/authMiddleware");
 
+// =====================================
 // STUDENT ROUTES
+// =====================================
+
+// Create a new service request
 router.post(
   "/",
   protect,
@@ -24,6 +33,7 @@ router.post(
   createServiceRequest
 );
 
+// Get student's own service requests
 router.get(
   "/my-requests",
   protect,
@@ -31,6 +41,23 @@ router.get(
   getMyServiceRequests
 );
 
+// Get quotations submitted by providers
+router.get(
+  "/:id/quotations",
+  protect,
+  authorizeRoles("student"),
+  getStudentQuotations
+);
+
+// Accept one provider's quotation
+router.put(
+  "/:id/quotations/:quotationId/accept",
+  protect,
+  authorizeRoles("student"),
+  acceptQuotation
+);
+
+// Cancel a pending service request
 router.put(
   "/:id/cancel",
   protect,
@@ -38,7 +65,11 @@ router.put(
   cancelServiceRequest
 );
 
+// =====================================
 // SERVICE PROVIDER ROUTES
+// =====================================
+
+// Get all matching available service requests
 router.get(
   "/available",
   protect,
@@ -46,6 +77,7 @@ router.get(
   getAvailableServiceRequests
 );
 
+// Get provider's assigned jobs
 router.get(
   "/provider/my-requests",
   protect,
@@ -53,6 +85,31 @@ router.get(
   getProviderServiceRequests
 );
 
+// Get all quotations submitted by provider
+router.get(
+  "/provider/quotations",
+  protect,
+  authorizeRoles("service_provider"),
+  getProviderQuotations
+);
+
+// Submit a quotation for a service request
+router.post(
+  "/:id/quotations",
+  protect,
+  authorizeRoles("service_provider"),
+  submitQuotation
+);
+
+// Withdraw a pending quotation
+router.put(
+  "/:id/quotations/:quotationId/withdraw",
+  protect,
+  authorizeRoles("service_provider"),
+  withdrawQuotation
+);
+
+// Legacy route - kept for compatibility
 router.put(
   "/:id/respond",
   protect,
@@ -60,6 +117,7 @@ router.put(
   respondToServiceRequest
 );
 
+// Update assigned service job progress
 router.put(
   "/:id/progress",
   protect,

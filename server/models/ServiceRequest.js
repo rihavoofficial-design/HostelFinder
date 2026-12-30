@@ -1,116 +1,199 @@
 const mongoose = require("mongoose");
 
-const serviceRequestSchema = new mongoose.Schema(
-  {
-    student: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true
-    },
+const SERVICE_CATEGORIES = [
+    "cleaning",
+    "electrician",
+    "plumber",
+    "laundry",
+    "water_supplier",
+    "internet_technician",
+    "carpenter",
+    "security",
+    "other",
+    "motor_repair",
+    "lighting_installation",
+    "ac_repair",
+    "painting",
+    "general_maintenance"
+];
 
-    provider: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      default: null
-    },
+// Independent quotation submitted by each provider
+const quotationSchema = new mongoose.Schema(
+    {
+        provider: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
+        },
 
-    serviceCategory: {
-      type: String,
-      enum: [
-        "cleaning",
-        "electrician",
-        "plumber",
-        "laundry",
-        "water_supplier",
-        "internet_technician",
-        "carpenter",
-        "security",
-        "other"
-      ],
-      required: true
-    },
+        price: {
+            type: Number,
+            required: true,
+            min: 1
+        },
 
-    title: {
-      type: String,
-      required: true,
-      trim: true
-    },
+        labourCharges: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
 
-    description: {
-      type: String,
-      required: true,
-      trim: true
-    },
+        materialCharges: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
 
-    serviceArea: {
-      type: String,
-      required: true,
-      trim: true
-    },
+        estimatedTime: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-    serviceAddress: {
-      type: String,
-      required: true,
-      trim: true
-    },
+        details: {
+            type: String,
+            default: "",
+            trim: true,
+            maxlength: 2000
+        },
 
-    contactNumber: {
-      type: String,
-      required: true,
-      trim: true
-    },
+        status: {
+            type: String,
+            enum: [
+                "pending",
+                "accepted",
+                "rejected",
+                "withdrawn"
+            ],
+            default: "pending"
+        },
 
-    preferredDate: {
-      type: Date,
-      required: true
+        submittedAt: {
+            type: Date,
+            default: Date.now
+        }
     },
-
-    agreedCharges: {
-      type: Number,
-      default: null,
-      min: 0
-    },
-
-    status: {
-      type: String,
-      enum: [
-        "pending",
-        "accepted",
-        "rejected",
-        "in_progress",
-        "completed",
-        "cancelled"
-      ],
-      default: "pending"
-    },
-
-    providerResponse: {
-      type: String,
-      default: ""
+    {
+        _id: true
     }
-  },
-  {
-    timestamps: true
-  }
 );
 
+const serviceRequestSchema = new mongoose.Schema(
+    {
+        student: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
+        },
+
+        // Selected provider after customer accepts a quotation
+        provider: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
+        },
+
+        serviceCategory: {
+            type: String,
+            enum: SERVICE_CATEGORIES,
+            required: true
+        },
+
+        title: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: 150
+        },
+
+        description: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: 3000
+        },
+
+        serviceArea: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        serviceAddress: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        contactNumber: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        preferredDate: {
+            type: Date,
+            required: true
+        },
+
+        // Final amount from the accepted quotation
+        agreedCharges: {
+            type: Number,
+            default: null,
+            min: 0
+        },
+
+        // Multiple independent provider quotations
+        quotations: {
+            type: [quotationSchema],
+            default: []
+        },
+
+        status: {
+            type: String,
+            enum: [
+                "pending",
+                "accepted",
+                "rejected",
+                "in_progress",
+                "completed",
+                "cancelled"
+            ],
+            default: "pending"
+        },
+
+        providerResponse: {
+            type: String,
+            default: ""
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+// Indexes for faster searches
 serviceRequestSchema.index({
-  serviceCategory: 1,
-  serviceArea: 1,
-  status: 1
+    serviceCategory: 1,
+    serviceArea: 1,
+    status: 1
 });
 
 serviceRequestSchema.index({
-  student: 1,
-  createdAt: -1
+    student: 1,
+    createdAt: -1
 });
 
 serviceRequestSchema.index({
-  provider: 1,
-  createdAt: -1
+    provider: 1,
+    createdAt: -1
+});
+
+serviceRequestSchema.index({
+    "quotations.provider": 1
 });
 
 module.exports = mongoose.model(
-  "ServiceRequest",
-  serviceRequestSchema
+    "ServiceRequest",
+    serviceRequestSchema
 );

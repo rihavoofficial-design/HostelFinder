@@ -1,326 +1,9 @@
+
 import { useState, useEffect, useCallback } from "react";
 import "./ServiceProviderDashboard.css";
 import NotificationBell from "./NotificationBell";
 
 const API = "https://rihavo-api.vercel.app/api";
-
-const styles = `
-.provider-dashboard {
-  min-height: 100vh;
-  background: #f5f7fb;
-  color: #1e293b;
-  font-family: Arial, sans-serif;
-  padding-bottom: 40px;
-}
-
-.provider-header {
-  background: white;
-  padding: 20px 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.provider-logo {
-  font-size: 27px;
-  font-weight: 800;
-  color: #17345b;
-}
-
-.provider-logo span {
-  color: #2563eb;
-}
-
-.provider-header-right {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.provider-header button,
-.provider-btn {
-  background: #2563eb;
-  color: white;
-  border: none;
-  padding: 11px 18px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.provider-welcome {
-  padding: 35px 6%;
-  background: #eaf1ff;
-}
-
-.provider-welcome h1 {
-  margin: 8px 0;
-  color: #17345b;
-}
-
-.provider-content {
-  width: 88%;
-  max-width: 1250px;
-  margin: 30px auto;
-}
-
-.provider-section {
-  background: white;
-  padding: 25px;
-  border-radius: 14px;
-  margin-bottom: 25px;
-  box-shadow: 0 3px 15px rgba(0,0,0,.04);
-}
-
-.provider-section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.provider-section-heading h2 {
-  margin: 5px 0;
-  color: #17345b;
-}
-
-.provider-eyebrow {
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.provider-profile-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
-}
-
-.provider-profile-item {
-  padding: 16px;
-  background: #f8fafc;
-  border-radius: 9px;
-}
-
-.provider-profile-item p {
-  color: #64748b;
-  margin: 0 0 7px;
-  font-size: 13px;
-}
-
-.provider-profile-item strong {
-  overflow-wrap: anywhere;
-}
-
-.provider-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 18px;
-  margin-bottom: 25px;
-}
-
-.provider-summary-card {
-  background: white;
-  padding: 22px;
-  border-radius: 13px;
-  border: 1px solid #e2e8f0;
-}
-
-.provider-summary-card p {
-  color: #64748b;
-  margin: 0 0 10px;
-}
-
-.provider-summary-card h2 {
-  margin: 0;
-  color: #17345b;
-  font-size: 27px;
-}
-
-.provider-request-card,
-.provider-review-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 15px;
-  background: white;
-}
-
-.provider-request-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
-
-.provider-request-top h3 {
-  margin: 0;
-  color: #17345b;
-}
-
-.provider-status {
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: capitalize;
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.provider-status.accepted {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
-.provider-status.in_progress {
-  background: #ede9fe;
-  color: #6d28d9;
-}
-
-.provider-status.completed {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.provider-status.rejected,
-.provider-status.cancelled {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.provider-request-details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-}
-
-.provider-request-details p {
-  margin: 7px 0;
-  overflow-wrap: anywhere;
-}
-
-.provider-action-area {
-  border-top: 1px solid #e2e8f0;
-  margin-top: 18px;
-  padding-top: 16px;
-}
-
-.provider-action-area input {
-  padding: 11px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  margin: 7px 8px 7px 0;
-  max-width: 240px;
-}
-
-.provider-btn {
-  margin: 7px 7px 7px 0;
-}
-
-.provider-btn.reject {
-  background: #dc2626;
-}
-
-.provider-btn.complete {
-  background: #15803d;
-}
-
-.provider-btn.refresh {
-  background: #e2e8f0;
-  color: #17345b;
-}
-
-.provider-rating-box {
-  padding: 25px;
-  border-radius: 12px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 20px;
-}
-
-.provider-rating-number {
-  font-size: 36px;
-  color: #d97706;
-  font-weight: 800;
-}
-
-.provider-stars {
-  color: #f59e0b;
-  font-size: 23px;
-  letter-spacing: 2px;
-  margin: 7px 0;
-}
-
-.provider-review-card h4 {
-  margin: 0 0 8px;
-  color: #17345b;
-}
-
-.provider-review-card p {
-  line-height: 1.6;
-}
-
-.provider-review-card small {
-  color: #64748b;
-}
-
-.provider-empty {
-  text-align: center;
-  padding: 30px 15px;
-  background: #f8fafc;
-  border-radius: 10px;
-  color: #64748b;
-}
-
-.provider-error {
-  background: #fee2e2;
-  color: #991b1b;
-  padding: 12px 15px;
-  border-radius: 8px;
-  margin-bottom: 15px;
-}
-
-.provider-success {
-  background: #dcfce7;
-  color: #166534;
-  padding: 12px 15px;
-  border-radius: 8px;
-  margin-bottom: 15px;
-}
-
-.provider-footer {
-  text-align: center;
-  padding: 25px;
-  color: #64748b;
-}
-
-@media (max-width: 650px) {
-  .provider-header {
-    padding: 16px 5%;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .provider-content {
-    width: 92%;
-  }
-
-  .provider-section {
-    padding: 17px;
-  }
-
-  .provider-section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-`;
 
 function formatDate(date) {
   if (!date) return "Not available";
@@ -331,13 +14,27 @@ function formatDate(date) {
     return "Not available";
   }
 
-  return parsedDate.toLocaleDateString();
+  return parsedDate.toLocaleDateString("en-PK", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
 }
 
 function formatCategory(category) {
   if (!category) return "Not provided";
 
-  return category
+  return String(category)
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function formatMoney(amount) {
+  return `PKR ${Number(amount || 0).toLocaleString("en-PK")}`;
+}
+
+function formatPaymentStatus(status) {
+  return String(status || "unknown")
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
@@ -354,10 +51,32 @@ function ServiceProviderDashboard({ onLogout }) {
     reviews: []
   });
 
+  const [earningsData, setEarningsData] = useState({
+    summary: {
+      totalEarnings: 0,
+      pendingAmount: 0,
+      refundedAmount: 0,
+      paidPayments: 0,
+      pendingPayments: 0,
+      failedPayments: 0,
+      currency: "PKR"
+    },
+    payments: [],
+    pagination: {
+      page: 1,
+      limit: 20,
+      totalPayments: 0,
+      totalPages: 0
+    }
+  });
+
   const [loading, setLoading] = useState(true);
+  const [earningsLoading, setEarningsLoading] = useState(false);
+
   const [availableError, setAvailableError] = useState("");
   const [myRequestsError, setMyRequestsError] = useState("");
   const [reviewError, setReviewError] = useState("");
+  const [earningsError, setEarningsError] = useState("");
 
   const [message, setMessage] = useState("");
   const [actionLoading, setActionLoading] = useState(null);
@@ -383,7 +102,9 @@ function ServiceProviderDashboard({ onLogout }) {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.body
+          ? { "Content-Type": "application/json" }
+          : {}),
         ...options.headers
       }
     });
@@ -396,6 +117,49 @@ function ServiceProviderDashboard({ onLogout }) {
 
     return data;
   };
+
+  // Load provider earnings
+  const loadEarnings = useCallback(async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setEarningsError("Please login again to view earnings.");
+      return;
+    }
+
+    try {
+      setEarningsLoading(true);
+      setEarningsError("");
+
+      const data = await fetchJSON(
+        `${API}/payments/provider/earnings`,
+        token
+      );
+
+      setEarningsData({
+        summary: {
+          totalEarnings: data.summary?.totalEarnings || 0,
+          pendingAmount: data.summary?.pendingAmount || 0,
+          refundedAmount: data.summary?.refundedAmount || 0,
+          paidPayments: data.summary?.paidPayments || 0,
+          pendingPayments: data.summary?.pendingPayments || 0,
+          failedPayments: data.summary?.failedPayments || 0,
+          currency: data.summary?.currency || "PKR"
+        },
+        payments: data.payments || [],
+        pagination: {
+          page: data.pagination?.page || 1,
+          limit: data.pagination?.limit || 20,
+          totalPayments: data.pagination?.totalPayments || 0,
+          totalPages: data.pagination?.totalPages || 0
+        }
+      });
+    } catch (error) {
+      setEarningsError(error.message);
+    } finally {
+      setEarningsLoading(false);
+    }
+  }, []);
 
   // Load All Dashboard Data
   const loadDashboard = useCallback(async () => {
@@ -442,7 +206,10 @@ function ServiceProviderDashboard({ onLogout }) {
     }
 
     setLoading(false);
-  }, []);
+
+    // Load earnings separately
+    await loadEarnings();
+  }, [loadEarnings]);
 
   useEffect(() => {
     loadDashboard();
@@ -469,10 +236,12 @@ function ServiceProviderDashboard({ onLogout }) {
 
     if (
       action === "accept" &&
-      (agreedCharges === undefined ||
+      (
+        agreedCharges === undefined ||
         agreedCharges === "" ||
         !Number.isFinite(Number(agreedCharges)) ||
-        Number(agreedCharges) < 0)
+        Number(agreedCharges) < 0
+      )
     ) {
       setAvailableError("Please enter valid service charges.");
       return;
@@ -512,59 +281,57 @@ function ServiceProviderDashboard({ onLogout }) {
   };
 
   // Start or Complete Service
-const updateProgress = async (request) => {
-  const token = localStorage.getItem("token");
+  const updateProgress = async (request) => {
+    const token = localStorage.getItem("token");
 
-  if (!token) {
-    setMyRequestsError("Please login again.");
-    return;
-  }
+    if (!token) {
+      setMyRequestsError("Please login again.");
+      return;
+    }
 
-  // Determine next service status
-  let nextStatus;
+    let nextStatus;
 
-  if (request.status === "accepted") {
-    nextStatus = "in_progress";
-  } else if (request.status === "in_progress") {
-    nextStatus = "completed";
-  } else {
-    setMyRequestsError("Invalid service status.");
-    return;
-  }
+    if (request.status === "accepted") {
+      nextStatus = "in_progress";
+    } else if (request.status === "in_progress") {
+      nextStatus = "completed";
+    } else {
+      setMyRequestsError("Invalid service status.");
+      return;
+    }
 
-  try {
-    setActionLoading(request._id);
-    setMyRequestsError("");
-    setMessage("");
+    try {
+      setActionLoading(request._id);
+      setMyRequestsError("");
+      setMessage("");
 
-    const data = await fetchJSON(
-      `${API}/services/${request._id}/progress`,
-      token,
-      {
-        method: "PUT",
-        body: JSON.stringify({
-          status: nextStatus
-        })
-      }
-    );
+      const data = await fetchJSON(
+        `${API}/services/${request._id}/progress`,
+        token,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            status: nextStatus
+          })
+        }
+      );
 
-    setMessage(
-      data.message || "Service status updated successfully."
-    );
+      setMessage(
+        data.message || "Service status updated successfully."
+      );
 
-    await loadDashboard();
+      await loadDashboard();
+    } catch (error) {
+      setMyRequestsError(error.message);
+    } finally {
+      setActionLoading(null);
+    }
+  };
 
-  } catch (error) {
-    setMyRequestsError(error.message);
-  } finally {
-    setActionLoading(null);
-  }
-};
+  const paymentSummary = earningsData.summary;
 
   return (
     <div className="provider-dashboard">
-
-      <style>{styles}</style>
 
       {/* HEADER */}
       <header className="provider-header">
@@ -575,24 +342,30 @@ const updateProgress = async (request) => {
           <small>Service Provider Dashboard</small>
         </div>
 
-       <div className="provider-header-right">
-  <strong>{user?.fullName || "Service Provider"}</strong>
+        <div className="provider-header-right">
+          <strong>{user?.fullName || "Service Provider"}</strong>
 
-  <NotificationBell />
+          <NotificationBell />
 
-  <button onClick={onLogout}>
-    Logout
-  </button>
-</div>
+          <button onClick={onLogout}>
+            Logout
+          </button>
+        </div>
       </header>
 
       {/* WELCOME */}
       <section className="provider-welcome">
-        <span className="provider-eyebrow">SERVICE PROVIDER PANEL</span>
+        <span className="provider-eyebrow">
+          SERVICE PROVIDER PANEL
+        </span>
 
-        <h1>Welcome, {user?.fullName || "Provider"}!</h1>
+        <h1>
+          Welcome, {user?.fullName || "Provider"}!
+        </h1>
 
-        <p>Manage your services, requests and customer reviews.</p>
+        <p>
+          Manage your services, requests, earnings and customer reviews.
+        </p>
       </section>
 
       <main className="provider-content">
@@ -635,7 +408,9 @@ const updateProgress = async (request) => {
 
           <div className="provider-section-heading">
             <div>
-              <span className="provider-eyebrow">YOUR ACCOUNT</span>
+              <span className="provider-eyebrow">
+                YOUR ACCOUNT
+              </span>
               <h2>My Profile</h2>
             </div>
           </div>
@@ -644,39 +419,51 @@ const updateProgress = async (request) => {
 
             <div className="provider-profile-item">
               <p>Name</p>
-              <strong>{user?.fullName || "Not provided"}</strong>
+              <strong>
+                {user?.fullName || "Not provided"}
+              </strong>
             </div>
 
             <div className="provider-profile-item">
               <p>Email</p>
-              <strong>{user?.email || "Not provided"}</strong>
+              <strong>
+                {user?.email || "Not provided"}
+              </strong>
             </div>
 
             <div className="provider-profile-item">
               <p>Phone</p>
-              <strong>{user?.phone || "Not provided"}</strong>
+              <strong>
+                {user?.phone || "Not provided"}
+              </strong>
             </div>
 
             <div className="provider-profile-item">
               <p>Category</p>
-              <strong>{formatCategory(user?.serviceCategory)}</strong>
+              <strong>
+                {formatCategory(user?.serviceCategory)}
+              </strong>
             </div>
 
             <div className="provider-profile-item">
               <p>Description</p>
-              <strong>{user?.serviceDescription || "Not provided"}</strong>
+              <strong>
+                {user?.serviceDescription || "Not provided"}
+              </strong>
             </div>
 
             <div className="provider-profile-item">
               <p>Service Area</p>
-              <strong>{user?.serviceArea || "Not provided"}</strong>
+              <strong>
+                {user?.serviceArea || "Not provided"}
+              </strong>
             </div>
 
             <div className="provider-profile-item">
               <p>Profile Charges</p>
               <strong>
                 {user?.serviceCharges !== undefined
-                  ? `PKR ${Number(user.serviceCharges).toLocaleString()}`
+                  ? formatMoney(user.serviceCharges)
                   : "Not provided"}
               </strong>
             </div>
@@ -684,14 +471,225 @@ const updateProgress = async (request) => {
           </div>
         </section>
 
+        {/* EARNINGS AND PAYMENTS */}
+        <section className="provider-section">
+
+          <div className="provider-section-heading">
+            <div>
+              <span className="provider-eyebrow">
+                FINANCIAL OVERVIEW
+              </span>
+
+              <h2>Earnings & Payments</h2>
+
+              <p>
+                Track your service payments and payment history.
+              </p>
+            </div>
+
+            <button
+              className="provider-btn refresh"
+              onClick={loadEarnings}
+              disabled={earningsLoading}
+            >
+              {earningsLoading ? "Loading..." : "↻ Refresh Earnings"}
+            </button>
+          </div>
+
+          {earningsError && (
+            <div className="provider-error">
+              {earningsError}
+            </div>
+          )}
+
+          {/* EARNINGS CARDS */}
+          <div className="provider-summary provider-earnings-summary">
+
+            <div className="provider-summary-card">
+              <p>Total Earnings</p>
+              <h2>
+                {formatMoney(paymentSummary.totalEarnings)}
+              </h2>
+            </div>
+
+            <div className="provider-summary-card">
+              <p>Pending Amount</p>
+              <h2>
+                {formatMoney(paymentSummary.pendingAmount)}
+              </h2>
+            </div>
+
+            <div className="provider-summary-card">
+              <p>Paid Payments</p>
+              <h2>
+                {paymentSummary.paidPayments}
+              </h2>
+            </div>
+
+            <div className="provider-summary-card">
+              <p>Pending Payments</p>
+              <h2>
+                {paymentSummary.pendingPayments}
+              </h2>
+            </div>
+
+            <div className="provider-summary-card">
+              <p>Failed Payments</p>
+              <h2>
+                {paymentSummary.failedPayments}
+              </h2>
+            </div>
+
+            <div className="provider-summary-card">
+              <p>Refunded Amount</p>
+              <h2>
+                {formatMoney(paymentSummary.refundedAmount)}
+              </h2>
+            </div>
+
+          </div>
+
+          {/* PAYMENT HISTORY */}
+          <div className="provider-payment-history">
+
+            <div className="provider-section-heading">
+              <div>
+                <span className="provider-eyebrow">
+                  TRANSACTION RECORDS
+                </span>
+
+                <h2>Payment History</h2>
+
+                <p>
+                  Total Records: {earningsData.pagination.totalPayments}
+                </p>
+              </div>
+            </div>
+
+            {earningsLoading ? (
+              <div className="provider-empty">
+                Loading payment history...
+              </div>
+            ) : earningsData.payments.length === 0 ? (
+              <div className="provider-empty">
+                <h3>No Payment Records Yet</h3>
+                <p>
+                  Your service payment records will appear here
+                  when students make payments.
+                </p>
+              </div>
+            ) : (
+              <div className="provider-payment-list">
+
+                {earningsData.payments.map((payment) => (
+
+                  <article
+                    className="provider-payment-card"
+                    key={payment._id}
+                  >
+
+                    <div className="provider-payment-top">
+
+                      <div>
+                        <h3>
+                          {payment.serviceRequest?.title ||
+                            "Service Payment"}
+                        </h3>
+
+                        <small>
+                          {formatCategory(
+                            payment.serviceRequest?.serviceCategory ||
+                            payment.serviceRequest?.category
+                          )}
+                        </small>
+                      </div>
+
+                      <span
+                        className={`provider-payment-status ${
+                          String(payment.status || "").toLowerCase()
+                        }`}
+                      >
+                        {formatPaymentStatus(payment.status)}
+                      </span>
+
+                    </div>
+
+                    <div className="provider-payment-details">
+
+                      <p>
+                        <strong>Student:</strong>{" "}
+                        {payment.student?.name ||
+                          payment.student?.fullName ||
+                          "Student"}
+                      </p>
+
+                      <p>
+                        <strong>Student Email:</strong>{" "}
+                        {payment.student?.email || "Not available"}
+                      </p>
+
+                      <p>
+                        <strong>Amount:</strong>{" "}
+                        {formatMoney(payment.amount)}
+                      </p>
+
+                      <p>
+                        <strong>Payment Method:</strong>{" "}
+                        {formatCategory(payment.paymentMethod)}
+                      </p>
+
+                      <p>
+                        <strong>Order ID:</strong>{" "}
+                        {payment.orderId || "Not available"}
+                      </p>
+
+                      <p>
+                        <strong>Payment Date:</strong>{" "}
+                        {formatDate(
+                          payment.paidAt || payment.createdAt
+                        )}
+                      </p>
+
+                    </div>
+
+                    {payment.failureReason && (
+                      <p className="provider-payment-failure">
+                        <strong>Payment Information:</strong>{" "}
+                        {payment.failureReason}
+                      </p>
+                    )}
+
+                  </article>
+
+                ))}
+
+              </div>
+            )}
+
+          </div>
+
+          <div className="provider-payment-note">
+            <strong>Note:</strong> Total Earnings represents successful
+            payments recorded by RIHAVO. It does not necessarily mean
+            that the amount has been transferred to your bank account.
+          </div>
+
+        </section>
+
         {/* RATINGS AND REVIEWS */}
         <section className="provider-section">
 
           <div className="provider-section-heading">
             <div>
-              <span className="provider-eyebrow">CUSTOMER FEEDBACK</span>
+              <span className="provider-eyebrow">
+                CUSTOMER FEEDBACK
+              </span>
+
               <h2>My Ratings & Reviews</h2>
-              <p>See what students say about your services.</p>
+
+              <p>
+                See what students say about your services.
+              </p>
             </div>
 
             <button
@@ -717,11 +715,24 @@ const updateProgress = async (request) => {
 
             <div className="provider-stars">
               {"★".repeat(
-                Math.round(Number(reviewData.averageRating))
+                Math.min(
+                  5,
+                  Math.max(
+                    0,
+                    Math.round(Number(reviewData.averageRating))
+                  )
+                )
               )}
+
               {"☆".repeat(
                 5 -
-                Math.round(Number(reviewData.averageRating))
+                Math.min(
+                  5,
+                  Math.max(
+                    0,
+                    Math.round(Number(reviewData.averageRating))
+                  )
+                )
               )}
             </div>
 
@@ -736,6 +747,7 @@ const updateProgress = async (request) => {
           ) : reviewData.reviews.length === 0 ? (
             <div className="provider-empty">
               <h3>No Reviews Yet</h3>
+
               <p>
                 Student reviews will appear here after completed services.
               </p>
@@ -752,8 +764,14 @@ const updateProgress = async (request) => {
                 </h4>
 
                 <div className="provider-stars">
-                  {"★".repeat(review.rating)}
-                  {"☆".repeat(5 - review.rating)}
+                  {"★".repeat(
+                    Math.min(5, Math.max(0, Number(review.rating) || 0))
+                  )}
+
+                  {"☆".repeat(
+                    5 -
+                    Math.min(5, Math.max(0, Number(review.rating) || 0))
+                  )}
                 </div>
 
                 <p>
@@ -762,7 +780,8 @@ const updateProgress = async (request) => {
                 </p>
 
                 <p>
-                  {review.comment || "No written feedback provided."}
+                  {review.comment ||
+                    "No written feedback provided."}
                 </p>
 
                 <small>
@@ -780,9 +799,15 @@ const updateProgress = async (request) => {
 
           <div className="provider-section-heading">
             <div>
-              <span className="provider-eyebrow">NEW OPPORTUNITIES</span>
+              <span className="provider-eyebrow">
+                NEW OPPORTUNITIES
+              </span>
+
               <h2>Available Service Requests</h2>
-              <p>Accept or reject requests matching your services.</p>
+
+              <p>
+                Accept or reject requests matching your services.
+              </p>
             </div>
 
             <button
@@ -805,7 +830,9 @@ const updateProgress = async (request) => {
           ) : availableRequests.length === 0 ? (
             <div className="provider-empty">
               <h3>No Available Requests</h3>
-              <p>New matching service requests will appear here.</p>
+              <p>
+                New matching service requests will appear here.
+              </p>
             </div>
           ) : (
             availableRequests.map((request) => (
@@ -924,9 +951,15 @@ const updateProgress = async (request) => {
 
           <div className="provider-section-heading">
             <div>
-              <span className="provider-eyebrow">YOUR WORK</span>
+              <span className="provider-eyebrow">
+                YOUR WORK
+              </span>
+
               <h2>My Service Requests</h2>
-              <p>Manage the requests you have accepted.</p>
+
+              <p>
+                Manage the requests you have accepted.
+              </p>
             </div>
 
             <button
@@ -949,7 +982,10 @@ const updateProgress = async (request) => {
           ) : myRequests.length === 0 ? (
             <div className="provider-empty">
               <h3>No Assigned Requests</h3>
-              <p>Your accepted requests will appear here.</p>
+
+              <p>
+                Your accepted requests will appear here.
+              </p>
             </div>
           ) : (
             myRequests.map((request) => (
@@ -965,7 +1001,7 @@ const updateProgress = async (request) => {
                   <span
                     className={`provider-status ${request.status}`}
                   >
-                    {request.status.replaceAll("_", " ")}
+                    {formatCategory(request.status)}
                   </span>
 
                 </div>
@@ -1006,9 +1042,7 @@ const updateProgress = async (request) => {
                     <strong>Agreed Charges:</strong>{" "}
                     {request.agreedCharges !== null &&
                     request.agreedCharges !== undefined
-                      ? `PKR ${Number(
-                          request.agreedCharges
-                        ).toLocaleString()}`
+                      ? formatMoney(request.agreedCharges)
                       : "Not agreed"}
                   </p>
 
@@ -1041,7 +1075,7 @@ const updateProgress = async (request) => {
                   )}
 
                   {request.status === "completed" && (
-                    <p style={{ color: "#15803d", fontWeight: 700 }}>
+                    <p className="provider-completed-message">
                       ✓ Service Completed
                     </p>
                   )}
@@ -1066,8 +1100,12 @@ const updateProgress = async (request) => {
       {/* FOOTER */}
       <footer className="provider-footer">
         <h2>RIHAVO.</h2>
+
         <p>Find Your Place. Live Your Way.</p>
-        <small>© 2026 RIHAVO. All rights reserved.</small>
+
+        <small>
+          © 2026 RIHAVO. All rights reserved.
+        </small>
       </footer>
 
     </div>

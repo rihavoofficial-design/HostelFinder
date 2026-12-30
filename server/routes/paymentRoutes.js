@@ -4,7 +4,8 @@ const router = express.Router();
 const {
   createCheckout,
   getMyPayments,
-  getPaymentDetails
+  getPaymentDetails,
+  getProviderEarnings
 } = require("../controllers/paymentController");
 
 const {
@@ -12,7 +13,7 @@ const {
   authorizeRoles
 } = require("../middleware/authMiddleware");
 
-// Student creates payment checkout
+// Student payment checkout
 router.post(
   "/checkout",
   protect,
@@ -20,7 +21,7 @@ router.post(
   createCheckout
 );
 
-// Student views payment history
+// Student payment history
 router.get(
   "/my-payments",
   protect,
@@ -28,7 +29,15 @@ router.get(
   getMyPayments
 );
 
-// Student views a specific payment
+// Service provider earnings
+router.get(
+  "/provider/earnings",
+  protect,
+  authorizeRoles("service_provider"),
+  getProviderEarnings
+);
+
+// Student payment details
 router.get(
   "/:id",
   protect,

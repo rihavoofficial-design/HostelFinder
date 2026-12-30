@@ -1,6 +1,10 @@
+const mongoose = require("mongoose");
 const Notification = require("../models/Notification");
 
-// GET: Logged-in user's notifications
+// =====================================
+// GET MY NOTIFICATIONS
+// =====================================
+
 const getMyNotifications = async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
@@ -8,8 +12,8 @@ const getMyNotifications = async (req, res) => {
     const notifications = await Notification.find({
       recipient: userId
     })
-      .populate("sender", "fullName")
-      .populate("relatedServiceRequest", "title status")
+      .populate("sender", "fullName profilePicture")
+      .populate("relatedServiceRequest", "title serviceCategory status")
       .sort({ createdAt: -1 })
       .limit(100);
 
@@ -18,26 +22,38 @@ const getMyNotifications = async (req, res) => {
       isRead: false
     });
 
-    res.status(200).json({
-      message: "Notifications fetched successfully.",
+    return res.status(200).json({
+      success: true,
+      count: notifications.length,
       unreadCount,
-      totalNotifications: notifications.length,
       notifications
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
+    console.error("Get Notifications Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load notifications."
     });
   }
 };
 
+// =====================================
+// MARK SINGLE NOTIFICATION AS READ
+// =====================================
 
-// PUT: Mark one notification as read
 const markNotificationAsRead = async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
     const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid notification ID."
+      });
+    }
 
     const notification = await Notification.findOneAndUpdate(
       {
@@ -45,61 +61,89 @@ const markNotificationAsRead = async (req, res) => {
         recipient: userId
       },
       {
-        isRead: true,
-        readAt: new Date()
+        $set: {
+          isRead: true,
+          readAt: new Date()
+        }
       },
       {
         new: true,
         runValidators: true
       }
-    );
+    )
+      .populate("sender", "fullName profilePicture")
+      .populate("relatedServiceRequest", "title serviceCategory status");
 
     if (!notification) {
       return res.status(404).json({
+        success: false,
         message: "Notification not found."
       });
     }
 
-    res.status(200).json({
+    const unreadCount = await Notification.countDocuments({
+      recipient: userId,
+      isRead: false
+    });
+
+    return res.status(200).json({
+      success: true,
       message: "Notification marked as read.",
+      unreadCount,
       notification
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
+    console.error("Mark Notification Read Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update notification."
     });
   }
 };
 
+// =====================================
+// MARK ALL NOTIFICATIONS AS READ
+// =====================================
 
-// PUT: Mark all notifications as read
 const markAllNotificationsAsRead = async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
 
-    await Notification.updateMany(
+    const result = await Notification.updateMany(
       {
         recipient: userId,
         isRead: false
       },
       {
-        isRead: true,
-        readAt: new Date()
+        $set: {
+          isRead: true,
+          readAt: new Date()
+        }
       }
     );
 
-    res.status(200).json({
-      message: "All notifications marked as read."
+    return res.status(200).json({
+      success: true,
+      message: "All notifications marked as read.",
+      modifiedCount: result.modifiedCount,
+      unreadCount: 0
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
+    console.error("Mark All Notifications Read Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to mark all notifications as read."
     });
   }
 };
 
+// =====================================
+// EXPORT CONTROLLERS
+// =====================================
 
 module.exports = {
   getMyNotifications,
