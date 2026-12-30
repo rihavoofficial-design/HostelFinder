@@ -30,16 +30,34 @@ const app = express();
 // HTTP Server
 const httpServer = http.createServer(app);
 
+// Allowed Frontend Origins
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://hostel-finder-nine.vercel.app"
+];
+
+// CORS Configuration
+const corsOptions = {
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            console.log("Blocked CORS Origin:", origin);
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+    optionsSuccessStatus: 204
+};
+
+// Apply CORS before other middleware
+app.use(cors(corsOptions));
+
 // Socket.IO
 const io = new Server(httpServer, {
-    cors: {
-        origin: [
-            "http://localhost:5173",
-            "https://hostel-finder-nine.vercel.app"
-        ],
-        methods: ["GET", "POST"],
-        credentials: true
-    }
+    cors: corsOptions
 });
 
 app.set("io", io);
@@ -72,7 +90,7 @@ function connectDB() {
     return dbConnectionPromise;
 }
 
-// Connect MongoDB before Socket.IO authentication.
+// Socket Authentication
 io.use(async (socket, next) => {
     try {
         await connectDB();
@@ -86,18 +104,7 @@ io.use(async (socket, next) => {
 // Initialize Chat
 attachChatSocket(io);
 
-// Express Middleware
-const allowedOrigins = [
-    "http://localhost:5173",
-    "https://hostel-finder-nine.vercel.app"
-];
-
-app.use(cors({
-    origin: allowedOrigins,
-    credentials: true
-}));
-
-// Connect MongoDB before API requests.
+// Connect MongoDB before API requests
 app.use(async (req, res, next) => {
     try {
         await connectDB();
@@ -112,20 +119,20 @@ app.use(async (req, res, next) => {
     }
 });
 
-// Uploads (local development only)
+// Uploads
 app.use(
     "/uploads",
     express.static(path.join(__dirname, "uploads"))
 );
+
+// JSON Middleware
+app.use(express.json());
 
 // Safepay Webhook
 app.use(
     "/api/webhooks/safepay",
     safepayWebhookRoutes
 );
-
-// JSON Middleware
-app.use(express.json());
 
 // API Routes
 app.use("/api/auth", authRoutes);
@@ -164,17 +171,16 @@ app.use((error, req, res, next) => {
     });
 });
 
-// Export HTTP Server for Vercel
-
-
+// Local Development
 const PORT = process.env.PORT || 5000;
 
-// Local Development
 if (require.main === module) {
     connectDB()
         .then(() => {
             httpServer.listen(PORT, () => {
-                console.log(`RIHAVO Server running at http://localhost:${PORT}`);
+                console.log(
+                    `RIHAVO Server running at http://localhost:${PORT}`
+                );
             });
         })
         .catch((error) => {
@@ -184,4 +190,4 @@ if (require.main === module) {
 }
 
 // Vercel Export
-module.exports = httpServer;
+module.exports = app;
