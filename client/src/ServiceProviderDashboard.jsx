@@ -4,6 +4,23 @@ import NotificationBell from "./NotificationBell";
 
 const API = "https://rihavo-api.vercel.app/api";
 
+const SERVICE_CATEGORIES = [
+  "cleaning",
+  "electrician",
+  "plumber",
+  "laundry",
+  "water_supplier",
+  "internet_technician",
+  "carpenter",
+  "security",
+  "other",
+  "motor_repair",
+  "lighting_installation",
+  "ac_repair",
+  "painting",
+  "general_maintenance"
+];
+
 function formatDate(date) {
   if (!date) return "Not available";
 
@@ -86,6 +103,23 @@ function ServiceProviderDashboard({ onLogout }) {
   const [activeSection, setActiveSection] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // PROFILE EDITING
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [pictureUploading, setPictureUploading] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  const [profilePicturePreview, setProfilePicturePreview] = useState("");
+
+  const [profileForm, setProfileForm] = useState({
+    fullName: "",
+    phone: "",
+    serviceCategories: [],
+    serviceDescription: "",
+    serviceArea: "",
+    serviceCharges: 0,
+    experienceYears: 0
+  });
+
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: "⌂" },
     { id: "profile", label: "My Profile", icon: "♙" },
@@ -100,22 +134,50 @@ function ServiceProviderDashboard({ onLogout }) {
     setActiveSection(section);
     setSidebarOpen(false);
     setMessage("");
+    setProfileError("");
+    setIsEditingProfile(false);
   };
 
-  // Load logged-in provider profile
+  // LOAD USER FROM LOCAL STORAGE
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem("user");
 
       if (savedUser) {
-        setUser(JSON.parse(savedUser));
+        const parsedUser = JSON.parse(savedUser);
+        setUser(parsedUser);
       }
     } catch {
       setUser(null);
     }
   }, []);
 
-  // API Helper
+  // UPDATE PROFILE FORM WHEN USER LOADS
+  useEffect(() => {
+    if (!user) return;
+
+    const categories =
+      Array.isArray(user.serviceCategories) &&
+      user.serviceCategories.length > 0
+        ? user.serviceCategories
+        : user.serviceCategory
+          ? [user.serviceCategory]
+          : [];
+
+    setProfileForm({
+      fullName: user.fullName || "",
+      phone: user.phone || "",
+      serviceCategories: categories,
+      serviceDescription: user.serviceDescription || "",
+      serviceArea: user.serviceArea || "",
+      serviceCharges: user.serviceCharges ?? 0,
+      experienceYears: user.experienceYears ?? 0
+    });
+
+    setProfilePicturePreview(user.profilePicture || "");
+  }, [user]);
+
+  // API HELPER
   const fetchJSON = async (url, token, options = {}) => {
     const response = await fetch(url, {
       ...options,
@@ -137,7 +199,13 @@ function ServiceProviderDashboard({ onLogout }) {
     return data;
   };
 
-  // Load provider earnings
+  // SAVE USER LOCALLY
+  const saveUserLocally = (updatedUser) => {
+    setUser(updatedUser);
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  };
+
+  // LOAD PROVIDER EARNINGS
   const loadEarnings = useCallback(async () => {
     const token = localStorage.getItem("token");
 
@@ -180,7 +248,7 @@ function ServiceProviderDashboard({ onLogout }) {
     }
   }, []);
 
-  // Load All Dashboard Data
+  // LOAD ALL DASHBOARD DATA
   const loadDashboard = useCallback(async () => {
     const token = localStorage.getItem("token");
 
@@ -233,7 +301,244 @@ function ServiceProviderDashboard({ onLogout }) {
     loadDashboard();
   }, [loadDashboard]);
 
-  // Change charges input
+  // OPEN PROFILE EDITOR
+  const openProfileEditor = () => {
+    if (!user) return;
+
+    setProfileError("");
+    setMessage("");
+    setIsEditingProfile(true);
+
+    setProfileForm({
+      fullName: user.fullName || "",
+      phone: user.phone || "",
+      serviceCategories:
+        user.serviceCategories?.length > 0
+          ? [...user.serviceCategories]
+          : user.serviceCategory
+            ? [user.serviceCategory]
+            : [],
+      serviceDescription: user.serviceDescription || "",
+      serviceArea: user.serviceArea || "",
+      serviceCharges: user.serviceCharges ?? 0,
+      experienceYears: user.experienceYears ?? 0
+    });
+  };
+
+  // CANCEL PROFILE EDITING
+  const cancelProfileEditing = () => {
+    setIsEditingProfile(false);
+    setProfileError("");
+
+    if (user) {
+      setProfileForm({
+        fullName: user.fullName || "",
+        phone: user.phone || "",
+        serviceCategories:
+          user.serviceCategories?.length > 0
+            ? [...user.serviceCategories]
+            : user.serviceCategory
+              ? [user.serviceCategory]
+              : [],
+        serviceDescription: user.serviceDescription || "",
+        serviceArea: user.serviceArea || "",
+        serviceCharges: user.serviceCharges ?? 0,
+        experienceYears: user.experienceYears ?? 0
+      });
+
+      setProfilePicturePreview(user.profilePicture || "");
+    }
+  };
+
+  // PROFILE INPUT CHANGE
+  const handleProfileChange = (e) => {
+    const { name, value } = e.target;
+
+    setProfileForm((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+  };
+
+  // SERVICE CATEGORY SELECTION
+  const handleCategoryToggle = (category) => {
+    setProfileForm((previous) => {
+      const alreadySelected =
+        previous.serviceCategories.includes(category);
+
+      return {
+        ...previous,
+        serviceCategories: alreadySelected
+          ? previous.serviceCategories.filter(
+              (item) => item !== category
+            )
+          : [...previous.serviceCategories, category]
+      };
+    });
+  };
+
+  // SAVE PROFILE CHANGES
+  const saveProfileChanges = async (e) => {
+    e.preventDefault();
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setProfileError("Please login again.");
+      return;
+    }
+
+    if (!profileForm.fullName.trim()) {
+      setProfileError("Please enter your full name.");
+      return;
+    }
+
+    if (!profileForm.phone.trim()) {
+      setProfileError("Please enter your phone number.");
+      return;
+    }
+
+    if (!profileForm.serviceCategories.length) {
+      setProfileError("Please select at least one service category.");
+      return;
+    }
+
+    const chargesValue = Number(profileForm.serviceCharges);
+    const experienceValue = Number(profileForm.experienceYears);
+
+    if (!Number.isFinite(chargesValue) || chargesValue < 0) {
+      setProfileError("Please enter a valid service price.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(experienceValue) ||
+      experienceValue < 0 ||
+      experienceValue > 60
+    ) {
+      setProfileError("Experience must be between 0 and 60 years.");
+      return;
+    }
+
+    try {
+      setProfileSaving(true);
+      setProfileError("");
+      setMessage("");
+
+      const payload = {
+        fullName: profileForm.fullName.trim(),
+        phone: profileForm.phone.trim(),
+        serviceCategories: profileForm.serviceCategories,
+        serviceCategory: profileForm.serviceCategories[0],
+        serviceDescription: profileForm.serviceDescription.trim(),
+        serviceArea: profileForm.serviceArea.trim(),
+        serviceCharges: chargesValue,
+        experienceYears: experienceValue
+      };
+
+      const data = await fetchJSON(
+        `${API}/auth/profile`,
+        token,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload)
+        }
+      );
+
+      if (data.user) {
+        saveUserLocally({
+          ...user,
+          ...data.user
+        });
+      }
+
+      setIsEditingProfile(false);
+      setMessage(data.message || "Profile updated successfully!");
+
+    } catch (error) {
+      setProfileError(error.message);
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  // PROFILE PICTURE UPLOAD
+  const handleProfilePictureUpload = async (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setProfileError("Please select a valid image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setProfileError("Image size must be less than 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setProfileError("Please login again.");
+      return;
+    }
+
+    try {
+      setPictureUploading(true);
+      setProfileError("");
+      setMessage("");
+
+      const formData = new FormData();
+      formData.append("profilePicture", file);
+
+      const response = await fetch(
+        `${API}/auth/profile-picture`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          body: formData
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to upload profile picture."
+        );
+      }
+
+      if (data.user) {
+        saveUserLocally({
+          ...user,
+          ...data.user
+        });
+      } else if (data.profilePicture) {
+        const updatedUser = {
+          ...user,
+          profilePicture: data.profilePicture
+        };
+
+        saveUserLocally(updatedUser);
+      }
+
+      setMessage("Profile picture uploaded successfully!");
+
+    } catch (error) {
+      setProfileError(error.message);
+    } finally {
+      setPictureUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  // CHANGE REQUEST CHARGES
   const handleChargesChange = (requestId, value) => {
     setCharges((previous) => ({
       ...previous,
@@ -241,7 +546,7 @@ function ServiceProviderDashboard({ onLogout }) {
     }));
   };
 
-  // Accept or Reject Service Request
+  // ACCEPT OR REJECT SERVICE REQUEST
   const respondToRequest = async (request, action) => {
     const token = localStorage.getItem("token");
 
@@ -291,6 +596,7 @@ function ServiceProviderDashboard({ onLogout }) {
       setMessage(data.message || "Request updated successfully.");
 
       await loadDashboard();
+
     } catch (error) {
       setAvailableError(error.message);
     } finally {
@@ -298,7 +604,7 @@ function ServiceProviderDashboard({ onLogout }) {
     }
   };
 
-  // Start or Complete Service
+  // START OR COMPLETE SERVICE
   const updateProgress = async (request) => {
     const token = localStorage.getItem("token");
 
@@ -339,6 +645,7 @@ function ServiceProviderDashboard({ onLogout }) {
       );
 
       await loadDashboard();
+
     } catch (error) {
       setMyRequestsError(error.message);
     } finally {
@@ -411,9 +718,16 @@ function ServiceProviderDashboard({ onLogout }) {
           <div className="provider-sidebar-profile">
 
             <div className="provider-avatar">
-              {user?.fullName
-                ? user.fullName.charAt(0).toUpperCase()
-                : "P"}
+              {user?.profilePicture ? (
+                <img
+                  src={user.profilePicture}
+                  alt="Profile"
+                />
+              ) : (
+                user?.fullName
+                  ? user.fullName.charAt(0).toUpperCase()
+                  : "P"
+              )}
             </div>
 
             <div>
@@ -643,64 +957,353 @@ function ServiceProviderDashboard({ onLogout }) {
 
                   <h2>My Profile</h2>
 
-                  <p>Your registered service provider information.</p>
+                  <p>
+                    Manage your registered service provider information.
+                  </p>
                 </div>
+
+                {!isEditingProfile && (
+                  <button
+                    className="provider-btn"
+                    onClick={openProfileEditor}
+                  >
+                    ✎ Edit Profile
+                  </button>
+                )}
+
               </div>
 
-              <div className="provider-profile-grid">
-
-                <div className="provider-profile-item">
-                  <p>Name</p>
-                  <strong>
-                    {user?.fullName || "Not provided"}
-                  </strong>
+              {profileError && (
+                <div className="provider-error">
+                  {profileError}
                 </div>
+              )}
 
-                <div className="provider-profile-item">
-                  <p>Email</p>
-                  <strong>
-                    {user?.email || "Not provided"}
-                  </strong>
-                </div>
+              {!isEditingProfile ? (
 
-                <div className="provider-profile-item">
-                  <p>Phone</p>
-                  <strong>
-                    {user?.phone || "Not provided"}
-                  </strong>
-                </div>
+                <>
+                  <div className="provider-profile-photo-section">
 
-                <div className="provider-profile-item">
-                  <p>Category</p>
-                  <strong>
-                    {formatCategory(user?.serviceCategory)}
-                  </strong>
-                </div>
+                    <div className="provider-profile-photo">
+                      {user?.profilePicture ? (
+                        <img
+                          src={user.profilePicture}
+                          alt="Provider profile"
+                        />
+                      ) : (
+                        <span>
+                          {user?.fullName?.charAt(0)?.toUpperCase() || "P"}
+                        </span>
+                      )}
+                    </div>
 
-                <div className="provider-profile-item">
-                  <p>Description</p>
-                  <strong>
-                    {user?.serviceDescription || "Not provided"}
-                  </strong>
-                </div>
+                    <div>
+                      <h3>{user?.fullName || "Service Provider"}</h3>
+                      <p>Service Provider</p>
+                    </div>
 
-                <div className="provider-profile-item">
-                  <p>Service Area</p>
-                  <strong>
-                    {user?.serviceArea || "Not provided"}
-                  </strong>
-                </div>
+                  </div>
 
-                <div className="provider-profile-item">
-                  <p>Profile Charges</p>
-                  <strong>
-                    {user?.serviceCharges !== undefined
-                      ? formatMoney(user.serviceCharges)
-                      : "Not provided"}
-                  </strong>
-                </div>
+                  <div className="provider-profile-grid">
 
-              </div>
+                    <div className="provider-profile-item">
+                      <p>Name</p>
+                      <strong>{user?.fullName || "Not provided"}</strong>
+                    </div>
+
+                    <div className="provider-profile-item">
+                      <p>Email</p>
+                      <strong>{user?.email || "Not provided"}</strong>
+                    </div>
+
+                    <div className="provider-profile-item">
+                      <p>Phone</p>
+                      <strong>{user?.phone || "Not provided"}</strong>
+                    </div>
+
+                    <div className="provider-profile-item">
+                      <p>Categories</p>
+                      <strong>
+                        {(user?.serviceCategories?.length
+                          ? user.serviceCategories
+                          : user?.serviceCategory
+                            ? [user.serviceCategory]
+                            : []
+                        ).map(formatCategory).join(", ") || "Not provided"}
+                      </strong>
+                    </div>
+
+                    <div className="provider-profile-item">
+                      <p>Description</p>
+                      <strong>
+                        {user?.serviceDescription || "Not provided"}
+                      </strong>
+                    </div>
+
+                    <div className="provider-profile-item">
+                      <p>Service Area</p>
+                      <strong>{user?.serviceArea || "Not provided"}</strong>
+                    </div>
+
+                    <div className="provider-profile-item">
+                      <p>Starting Price</p>
+                      <strong>{formatMoney(user?.serviceCharges)}</strong>
+                    </div>
+
+                    <div className="provider-profile-item">
+                      <p>Experience</p>
+                      <strong>
+                        {user?.experienceYears || 0} Years
+                      </strong>
+                    </div>
+
+                  </div>
+
+                </>
+
+              ) : (
+
+                <form
+                  className="provider-edit-profile-form"
+                  onSubmit={saveProfileChanges}
+                >
+
+                  {/* PROFILE PHOTO */}
+                  <div className="provider-edit-photo-section">
+
+                    <div className="provider-edit-photo">
+                      {profilePicturePreview ? (
+                        <img
+                          src={profilePicturePreview}
+                          alt="Profile preview"
+                        />
+                      ) : (
+                        <span>
+                          {profileForm.fullName?.charAt(0)?.toUpperCase() || "P"}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3>Profile Picture</h3>
+
+                      <p>
+                        Upload a clear picture for your service provider profile.
+                      </p>
+
+                      <label className="provider-btn provider-upload-btn">
+                        {pictureUploading
+                          ? "Uploading..."
+                          : "↑ Upload Picture"}
+
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProfilePictureUpload}
+                          disabled={pictureUploading}
+                          hidden
+                        />
+                      </label>
+
+                      <small>Maximum image size: 5 MB</small>
+                    </div>
+
+                  </div>
+
+                  {/* PERSONAL INFORMATION */}
+                  <div className="provider-edit-form-grid">
+
+                    <div className="provider-form-field">
+                      <label htmlFor="providerFullName">
+                        Full Name
+                      </label>
+
+                      <input
+                        id="providerFullName"
+                        type="text"
+                        name="fullName"
+                        value={profileForm.fullName}
+                        onChange={handleProfileChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="provider-form-field">
+                      <label>Email Address</label>
+
+                      <input
+                        type="email"
+                        value={user?.email || ""}
+                        disabled
+                      />
+
+                      <small>Email cannot be changed here.</small>
+                    </div>
+
+                    <div className="provider-form-field">
+                      <label htmlFor="providerPhone">
+                        Phone Number
+                      </label>
+
+                      <input
+                        id="providerPhone"
+                        type="tel"
+                        name="phone"
+                        value={profileForm.phone}
+                        onChange={handleProfileChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="provider-form-field">
+                      <label htmlFor="providerArea">
+                        Service Area
+                      </label>
+
+                      <input
+                        id="providerArea"
+                        type="text"
+                        name="serviceArea"
+                        value={profileForm.serviceArea}
+                        onChange={handleProfileChange}
+                        placeholder="e.g. Gulshan, Karachi"
+                      />
+                    </div>
+
+                    {/* SERVICE CATEGORIES */}
+                    <div className="provider-form-field provider-full-width">
+
+                      <label>My Service Categories</label>
+
+                      <p>
+                        Select all services that you provide.
+                      </p>
+
+                      <div className="provider-category-options">
+
+                        {SERVICE_CATEGORIES.map((category) => (
+                          <label
+                            className={`provider-category-option ${
+                              profileForm.serviceCategories.includes(category)
+                                ? "selected"
+                                : ""
+                            }`}
+                            key={category}
+                          >
+
+                            <input
+                              type="checkbox"
+                              checked={profileForm.serviceCategories.includes(
+                                category
+                              )}
+                              onChange={() => handleCategoryToggle(category)}
+                            />
+
+                            <span>{formatCategory(category)}</span>
+
+                          </label>
+                        ))}
+
+                      </div>
+
+                    </div>
+
+                    {/* DESCRIPTION */}
+                    <div className="provider-form-field provider-full-width">
+
+                      <label htmlFor="providerDescription">
+                        Service Description
+                      </label>
+
+                      <textarea
+                        id="providerDescription"
+                        name="serviceDescription"
+                        value={profileForm.serviceDescription}
+                        onChange={handleProfileChange}
+                        rows="5"
+                        maxLength="2000"
+                        placeholder="Describe your services, skills and work quality..."
+                      />
+
+                      <small>
+                        {profileForm.serviceDescription.length}/2000 characters
+                      </small>
+
+                    </div>
+
+                    {/* PRICE */}
+                    <div className="provider-form-field">
+
+                      <label htmlFor="providerCharges">
+                        Starting Price (PKR)
+                      </label>
+
+                      <input
+                        id="providerCharges"
+                        type="number"
+                        name="serviceCharges"
+                        min="0"
+                        step="1"
+                        value={profileForm.serviceCharges}
+                        onChange={handleProfileChange}
+                      />
+
+                      <small>
+                        This is your default starting price.
+                        You can offer a different price for each request.
+                      </small>
+
+                    </div>
+
+                    {/* EXPERIENCE */}
+                    <div className="provider-form-field">
+
+                      <label htmlFor="providerExperience">
+                        Experience (Years)
+                      </label>
+
+                      <input
+                        id="providerExperience"
+                        type="number"
+                        name="experienceYears"
+                        min="0"
+                        max="60"
+                        step="1"
+                        value={profileForm.experienceYears}
+                        onChange={handleProfileChange}
+                      />
+
+                    </div>
+
+                  </div>
+
+                  {/* FORM BUTTONS */}
+                  <div className="provider-edit-actions">
+
+                    <button
+                      type="button"
+                      className="provider-btn reject"
+                      onClick={cancelProfileEditing}
+                      disabled={profileSaving}
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="provider-btn"
+                      disabled={profileSaving || pictureUploading}
+                    >
+                      {profileSaving
+                        ? "Saving Changes..."
+                        : "✓ Save Changes"}
+                    </button>
+
+                  </div>
+
+                </form>
+
+              )}
 
             </section>
           )}
@@ -741,16 +1344,12 @@ function ServiceProviderDashboard({ onLogout }) {
 
                 <div className="provider-summary-card">
                   <p>Total Earnings</p>
-                  <h2>
-                    {formatMoney(paymentSummary.totalEarnings)}
-                  </h2>
+                  <h2>{formatMoney(paymentSummary.totalEarnings)}</h2>
                 </div>
 
                 <div className="provider-summary-card">
                   <p>Pending Amount</p>
-                  <h2>
-                    {formatMoney(paymentSummary.pendingAmount)}
-                  </h2>
+                  <h2>{formatMoney(paymentSummary.pendingAmount)}</h2>
                 </div>
 
                 <div className="provider-summary-card">
@@ -770,9 +1369,7 @@ function ServiceProviderDashboard({ onLogout }) {
 
                 <div className="provider-summary-card">
                   <p>Refunded Amount</p>
-                  <h2>
-                    {formatMoney(paymentSummary.refundedAmount)}
-                  </h2>
+                  <h2>{formatMoney(paymentSummary.refundedAmount)}</h2>
                 </div>
 
               </div>
@@ -899,9 +1496,7 @@ function ServiceProviderDashboard({ onLogout }) {
 
                         <p>
                           <strong>Payment Date:</strong>{" "}
-                          {formatDate(
-                            payment.paidAt || payment.createdAt
-                          )}
+                          {formatDate(payment.paidAt || payment.createdAt)}
                         </p>
 
                       </div>
@@ -1038,13 +1633,10 @@ function ServiceProviderDashboard({ onLogout }) {
                     </p>
 
                     <p>
-                      {review.comment ||
-                        "No written feedback provided."}
+                      {review.comment || "No written feedback provided."}
                     </p>
 
-                    <small>
-                      {formatDate(review.createdAt)}
-                    </small>
+                    <small>{formatDate(review.createdAt)}</small>
 
                   </article>
                 ))
@@ -1179,9 +1771,7 @@ function ServiceProviderDashboard({ onLogout }) {
 
                         <button
                           className="provider-btn"
-                          onClick={() =>
-                            respondToRequest(request, "accept")
-                          }
+                          onClick={() => respondToRequest(request, "accept")}
                           disabled={actionLoading === request._id}
                         >
                           {actionLoading === request._id
@@ -1191,9 +1781,7 @@ function ServiceProviderDashboard({ onLogout }) {
 
                         <button
                           className="provider-btn reject"
-                          onClick={() =>
-                            respondToRequest(request, "reject")
-                          }
+                          onClick={() => respondToRequest(request, "reject")}
                           disabled={actionLoading === request._id}
                         >
                           Reject
@@ -1263,9 +1851,7 @@ function ServiceProviderDashboard({ onLogout }) {
 
                       <h3>{request.title}</h3>
 
-                      <span
-                        className={`provider-status ${request.status}`}
-                      >
+                      <span className={`provider-status ${request.status}`}>
                         {formatCategory(request.status)}
                       </span>
 
