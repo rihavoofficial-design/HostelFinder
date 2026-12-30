@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import "./ServiceProviderDashboard.css";
 import NotificationBell from "./NotificationBell";
@@ -82,6 +81,26 @@ function ServiceProviderDashboard({ onLogout }) {
   const [actionLoading, setActionLoading] = useState(null);
 
   const [charges, setCharges] = useState({});
+
+  // SIDEBAR NAVIGATION
+  const [activeSection, setActiveSection] = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const menuItems = [
+    { id: "dashboard", label: "Dashboard", icon: "⌂" },
+    { id: "profile", label: "My Profile", icon: "♙" },
+    { id: "earnings", label: "Earnings & Payments", icon: "◆" },
+    { id: "history", label: "Payment History", icon: "▤" },
+    { id: "reviews", label: "My Ratings & Reviews", icon: "★" },
+    { id: "available", label: "Available Requests", icon: "⌕" },
+    { id: "requests", label: "My Service Requests", icon: "▣" }
+  ];
+
+  const handleNavigation = (section) => {
+    setActiveSection(section);
+    setSidebarOpen(false);
+    setMessage("");
+  };
 
   // Load logged-in provider profile
   useEffect(() => {
@@ -207,7 +226,6 @@ function ServiceProviderDashboard({ onLogout }) {
 
     setLoading(false);
 
-    // Load earnings separately
     await loadEarnings();
   }, [loadEarnings]);
 
@@ -335,360 +353,151 @@ function ServiceProviderDashboard({ onLogout }) {
 
       {/* HEADER */}
       <header className="provider-header">
-        <div>
-          <div className="provider-logo">
-            RIHAVO<span>.</span>
+
+        <div className="provider-header-brand">
+
+          <button
+            className="provider-mobile-menu"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label="Toggle navigation"
+          >
+            ☰
+          </button>
+
+          <div>
+            <div className="provider-logo">
+              RIHAVO<span>.</span>
+            </div>
+
+            <small>Service Provider Dashboard</small>
           </div>
-          <small>Service Provider Dashboard</small>
+
         </div>
 
         <div className="provider-header-right">
-          <strong>{user?.fullName || "Service Provider"}</strong>
+
+          <strong>
+            {user?.fullName || "Service Provider"}
+          </strong>
 
           <NotificationBell />
 
           <button onClick={onLogout}>
             Logout
           </button>
+
         </div>
+
       </header>
 
-      {/* WELCOME */}
-      <section className="provider-welcome">
-        <span className="provider-eyebrow">
-          SERVICE PROVIDER PANEL
-        </span>
+      {/* MAIN LAYOUT */}
+      <div className="provider-layout">
 
-        <h1>
-          Welcome, {user?.fullName || "Provider"}!
-        </h1>
-
-        <p>
-          Manage your services, requests, earnings and customer reviews.
-        </p>
-      </section>
-
-      <main className="provider-content">
-
-        {message && (
-          <div className="provider-success">
-            {message}
-          </div>
+        {/* MOBILE SIDEBAR OVERLAY */}
+        {sidebarOpen && (
+          <div
+            className="provider-sidebar-overlay"
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
 
-        {/* SUMMARY */}
-        <section className="provider-summary">
+        {/* SIDEBAR */}
+        <aside
+          className={`provider-sidebar ${
+            sidebarOpen ? "provider-sidebar-open" : ""
+          }`}
+        >
 
-          <div className="provider-summary-card">
-            <p>Available Requests</p>
-            <h2>{availableRequests.length}</h2>
-          </div>
+          <div className="provider-sidebar-profile">
 
-          <div className="provider-summary-card">
-            <p>My Service Requests</p>
-            <h2>{myRequests.length}</h2>
-          </div>
+            <div className="provider-avatar">
+              {user?.fullName
+                ? user.fullName.charAt(0).toUpperCase()
+                : "P"}
+            </div>
 
-          <div className="provider-summary-card">
-            <p>Average Rating</p>
-            <h2>
-              ⭐ {Number(reviewData.averageRating).toFixed(1)}
-            </h2>
-          </div>
-
-          <div className="provider-summary-card">
-            <p>Total Reviews</p>
-            <h2>{reviewData.totalReviews}</h2>
-          </div>
-
-        </section>
-
-        {/* PROFILE */}
-        <section className="provider-section">
-
-          <div className="provider-section-heading">
             <div>
-              <span className="provider-eyebrow">
-                YOUR ACCOUNT
-              </span>
-              <h2>My Profile</h2>
-            </div>
-          </div>
-
-          <div className="provider-profile-grid">
-
-            <div className="provider-profile-item">
-              <p>Name</p>
               <strong>
-                {user?.fullName || "Not provided"}
+                {user?.fullName || "Service Provider"}
               </strong>
-            </div>
 
-            <div className="provider-profile-item">
-              <p>Email</p>
-              <strong>
-                {user?.email || "Not provided"}
-              </strong>
-            </div>
-
-            <div className="provider-profile-item">
-              <p>Phone</p>
-              <strong>
-                {user?.phone || "Not provided"}
-              </strong>
-            </div>
-
-            <div className="provider-profile-item">
-              <p>Category</p>
-              <strong>
-                {formatCategory(user?.serviceCategory)}
-              </strong>
-            </div>
-
-            <div className="provider-profile-item">
-              <p>Description</p>
-              <strong>
-                {user?.serviceDescription || "Not provided"}
-              </strong>
-            </div>
-
-            <div className="provider-profile-item">
-              <p>Service Area</p>
-              <strong>
-                {user?.serviceArea || "Not provided"}
-              </strong>
-            </div>
-
-            <div className="provider-profile-item">
-              <p>Profile Charges</p>
-              <strong>
-                {user?.serviceCharges !== undefined
-                  ? formatMoney(user.serviceCharges)
-                  : "Not provided"}
-              </strong>
-            </div>
-
-          </div>
-        </section>
-
-        {/* EARNINGS AND PAYMENTS */}
-        <section className="provider-section">
-
-          <div className="provider-section-heading">
-            <div>
-              <span className="provider-eyebrow">
-                FINANCIAL OVERVIEW
-              </span>
-
-              <h2>Earnings & Payments</h2>
-
-              <p>
-                Track your service payments and payment history.
-              </p>
-            </div>
-
-            <button
-              className="provider-btn refresh"
-              onClick={loadEarnings}
-              disabled={earningsLoading}
-            >
-              {earningsLoading ? "Loading..." : "↻ Refresh Earnings"}
-            </button>
-          </div>
-
-          {earningsError && (
-            <div className="provider-error">
-              {earningsError}
-            </div>
-          )}
-
-          {/* EARNINGS CARDS */}
-          <div className="provider-summary provider-earnings-summary">
-
-            <div className="provider-summary-card">
-              <p>Total Earnings</p>
-              <h2>
-                {formatMoney(paymentSummary.totalEarnings)}
-              </h2>
-            </div>
-
-            <div className="provider-summary-card">
-              <p>Pending Amount</p>
-              <h2>
-                {formatMoney(paymentSummary.pendingAmount)}
-              </h2>
-            </div>
-
-            <div className="provider-summary-card">
-              <p>Paid Payments</p>
-              <h2>
-                {paymentSummary.paidPayments}
-              </h2>
-            </div>
-
-            <div className="provider-summary-card">
-              <p>Pending Payments</p>
-              <h2>
-                {paymentSummary.pendingPayments}
-              </h2>
-            </div>
-
-            <div className="provider-summary-card">
-              <p>Failed Payments</p>
-              <h2>
-                {paymentSummary.failedPayments}
-              </h2>
-            </div>
-
-            <div className="provider-summary-card">
-              <p>Refunded Amount</p>
-              <h2>
-                {formatMoney(paymentSummary.refundedAmount)}
-              </h2>
+              <small>Service Provider</small>
             </div>
 
           </div>
 
-          {/* PAYMENT HISTORY */}
-          <div className="provider-payment-history">
+          <div className="provider-sidebar-label">
+            MAIN MENU
+          </div>
 
-            <div className="provider-section-heading">
-              <div>
-                <span className="provider-eyebrow">
-                  TRANSACTION RECORDS
+          <nav className="provider-sidebar-nav">
+
+            {menuItems.map((item) => (
+              <button
+                key={item.id}
+                className={`provider-sidebar-link ${
+                  activeSection === item.id ? "active" : ""
+                }`}
+                onClick={() => handleNavigation(item.id)}
+              >
+
+                <span className="provider-sidebar-icon">
+                  {item.icon}
                 </span>
 
-                <h2>Payment History</h2>
+                <span>{item.label}</span>
 
-                <p>
-                  Total Records: {earningsData.pagination.totalPayments}
-                </p>
-              </div>
+                {item.id === "available" &&
+                  availableRequests.length > 0 && (
+                    <span className="provider-sidebar-badge">
+                      {availableRequests.length}
+                    </span>
+                  )}
+
+              </button>
+            ))}
+
+          </nav>
+
+          <div className="provider-sidebar-bottom">
+
+            <button
+              className="provider-sidebar-link provider-sidebar-logout"
+              onClick={onLogout}
+            >
+              <span className="provider-sidebar-icon">↪</span>
+              <span>Logout</span>
+            </button>
+
+            <div className="provider-sidebar-brand">
+              RIHAVO.
+              <small>Find Your Place. Live Your Way.</small>
             </div>
 
-            {earningsLoading ? (
-              <div className="provider-empty">
-                Loading payment history...
-              </div>
-            ) : earningsData.payments.length === 0 ? (
-              <div className="provider-empty">
-                <h3>No Payment Records Yet</h3>
-                <p>
-                  Your service payment records will appear here
-                  when students make payments.
-                </p>
-              </div>
-            ) : (
-              <div className="provider-payment-list">
-
-                {earningsData.payments.map((payment) => (
-
-                  <article
-                    className="provider-payment-card"
-                    key={payment._id}
-                  >
-
-                    <div className="provider-payment-top">
-
-                      <div>
-                        <h3>
-                          {payment.serviceRequest?.title ||
-                            "Service Payment"}
-                        </h3>
-
-                        <small>
-                          {formatCategory(
-                            payment.serviceRequest?.serviceCategory ||
-                            payment.serviceRequest?.category
-                          )}
-                        </small>
-                      </div>
-
-                      <span
-                        className={`provider-payment-status ${
-                          String(payment.status || "").toLowerCase()
-                        }`}
-                      >
-                        {formatPaymentStatus(payment.status)}
-                      </span>
-
-                    </div>
-
-                    <div className="provider-payment-details">
-
-                      <p>
-                        <strong>Student:</strong>{" "}
-                        {payment.student?.name ||
-                          payment.student?.fullName ||
-                          "Student"}
-                      </p>
-
-                      <p>
-                        <strong>Student Email:</strong>{" "}
-                        {payment.student?.email || "Not available"}
-                      </p>
-
-                      <p>
-                        <strong>Amount:</strong>{" "}
-                        {formatMoney(payment.amount)}
-                      </p>
-
-                      <p>
-                        <strong>Payment Method:</strong>{" "}
-                        {formatCategory(payment.paymentMethod)}
-                      </p>
-
-                      <p>
-                        <strong>Order ID:</strong>{" "}
-                        {payment.orderId || "Not available"}
-                      </p>
-
-                      <p>
-                        <strong>Payment Date:</strong>{" "}
-                        {formatDate(
-                          payment.paidAt || payment.createdAt
-                        )}
-                      </p>
-
-                    </div>
-
-                    {payment.failureReason && (
-                      <p className="provider-payment-failure">
-                        <strong>Payment Information:</strong>{" "}
-                        {payment.failureReason}
-                      </p>
-                    )}
-
-                  </article>
-
-                ))}
-
-              </div>
-            )}
-
           </div>
 
-          <div className="provider-payment-note">
-            <strong>Note:</strong> Total Earnings represents successful
-            payments recorded by RIHAVO. It does not necessarily mean
-            that the amount has been transferred to your bank account.
-          </div>
+        </aside>
 
-        </section>
+        {/* MAIN CONTENT */}
+        <main className="provider-content">
 
-        {/* RATINGS AND REVIEWS */}
-        <section className="provider-section">
+          {/* PAGE TITLE */}
+          <div className="provider-page-heading">
 
-          <div className="provider-section-heading">
             <div>
               <span className="provider-eyebrow">
-                CUSTOMER FEEDBACK
+                SERVICE PROVIDER PANEL
               </span>
 
-              <h2>My Ratings & Reviews</h2>
+              <h1>
+                {menuItems.find(
+                  (item) => item.id === activeSection
+                )?.label || "Dashboard"}
+              </h1>
 
               <p>
-                See what students say about your services.
+                Welcome back, {user?.fullName || "Provider"}.
+                Manage your services and account here.
               </p>
             </div>
 
@@ -699,414 +508,873 @@ function ServiceProviderDashboard({ onLogout }) {
             >
               {loading ? "Loading..." : "↻ Refresh"}
             </button>
+
           </div>
 
-          {reviewError && (
-            <div className="provider-error">
-              {reviewError}
+          {message && (
+            <div className="provider-success">
+              {message}
             </div>
           )}
 
-          <div className="provider-rating-box">
+          {/* DASHBOARD */}
+          {activeSection === "dashboard" && (
+            <>
 
-            <div className="provider-rating-number">
-              ⭐ {Number(reviewData.averageRating).toFixed(1)} / 5
-            </div>
+              <section className="provider-welcome">
 
-            <div className="provider-stars">
-              {"★".repeat(
-                Math.min(
-                  5,
-                  Math.max(
-                    0,
-                    Math.round(Number(reviewData.averageRating))
-                  )
-                )
+                <span className="provider-eyebrow">
+                  YOUR BUSINESS OVERVIEW
+                </span>
+
+                <h2>
+                  Welcome, {user?.fullName || "Provider"}!
+                </h2>
+
+                <p>
+                  Manage your services, requests, earnings and
+                  customer reviews from one place.
+                </p>
+
+              </section>
+
+              <section className="provider-summary">
+
+                <div className="provider-summary-card">
+                  <p>Available Requests</p>
+                  <h2>{availableRequests.length}</h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>My Service Requests</p>
+                  <h2>{myRequests.length}</h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Average Rating</p>
+                  <h2>
+                    ⭐ {Number(reviewData.averageRating).toFixed(1)}
+                  </h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Total Reviews</p>
+                  <h2>{reviewData.totalReviews}</h2>
+                </div>
+
+              </section>
+
+              <section className="provider-summary provider-earnings-summary">
+
+                <div className="provider-summary-card">
+                  <p>Total Earnings</p>
+                  <h2>
+                    {formatMoney(paymentSummary.totalEarnings)}
+                  </h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Pending Amount</p>
+                  <h2>
+                    {formatMoney(paymentSummary.pendingAmount)}
+                  </h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Paid Payments</p>
+                  <h2>{paymentSummary.paidPayments}</h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Pending Payments</p>
+                  <h2>{paymentSummary.pendingPayments}</h2>
+                </div>
+
+              </section>
+
+              <section className="provider-section">
+
+                <div className="provider-section-heading">
+                  <div>
+                    <span className="provider-eyebrow">
+                      QUICK OVERVIEW
+                    </span>
+
+                    <h2>Account Activity</h2>
+                  </div>
+                </div>
+
+                <div className="provider-quick-links">
+
+                  <button onClick={() => handleNavigation("available")}>
+                    <span>⌕</span>
+                    <strong>View Available Requests</strong>
+                    <small>Explore new service opportunities</small>
+                  </button>
+
+                  <button onClick={() => handleNavigation("requests")}>
+                    <span>▣</span>
+                    <strong>Manage My Requests</strong>
+                    <small>Track your accepted services</small>
+                  </button>
+
+                  <button onClick={() => handleNavigation("reviews")}>
+                    <span>★</span>
+                    <strong>Customer Reviews</strong>
+                    <small>Check your customer feedback</small>
+                  </button>
+
+                </div>
+
+              </section>
+
+            </>
+          )}
+
+          {/* MY PROFILE */}
+          {activeSection === "profile" && (
+            <section className="provider-section">
+
+              <div className="provider-section-heading">
+                <div>
+                  <span className="provider-eyebrow">
+                    YOUR ACCOUNT
+                  </span>
+
+                  <h2>My Profile</h2>
+
+                  <p>Your registered service provider information.</p>
+                </div>
+              </div>
+
+              <div className="provider-profile-grid">
+
+                <div className="provider-profile-item">
+                  <p>Name</p>
+                  <strong>
+                    {user?.fullName || "Not provided"}
+                  </strong>
+                </div>
+
+                <div className="provider-profile-item">
+                  <p>Email</p>
+                  <strong>
+                    {user?.email || "Not provided"}
+                  </strong>
+                </div>
+
+                <div className="provider-profile-item">
+                  <p>Phone</p>
+                  <strong>
+                    {user?.phone || "Not provided"}
+                  </strong>
+                </div>
+
+                <div className="provider-profile-item">
+                  <p>Category</p>
+                  <strong>
+                    {formatCategory(user?.serviceCategory)}
+                  </strong>
+                </div>
+
+                <div className="provider-profile-item">
+                  <p>Description</p>
+                  <strong>
+                    {user?.serviceDescription || "Not provided"}
+                  </strong>
+                </div>
+
+                <div className="provider-profile-item">
+                  <p>Service Area</p>
+                  <strong>
+                    {user?.serviceArea || "Not provided"}
+                  </strong>
+                </div>
+
+                <div className="provider-profile-item">
+                  <p>Profile Charges</p>
+                  <strong>
+                    {user?.serviceCharges !== undefined
+                      ? formatMoney(user.serviceCharges)
+                      : "Not provided"}
+                  </strong>
+                </div>
+
+              </div>
+
+            </section>
+          )}
+
+          {/* EARNINGS & PAYMENTS */}
+          {activeSection === "earnings" && (
+            <section className="provider-section">
+
+              <div className="provider-section-heading">
+                <div>
+                  <span className="provider-eyebrow">
+                    FINANCIAL OVERVIEW
+                  </span>
+
+                  <h2>Earnings & Payments</h2>
+
+                  <p>
+                    Track your service payments and earnings summary.
+                  </p>
+                </div>
+
+                <button
+                  className="provider-btn refresh"
+                  onClick={loadEarnings}
+                  disabled={earningsLoading}
+                >
+                  {earningsLoading ? "Loading..." : "↻ Refresh Earnings"}
+                </button>
+              </div>
+
+              {earningsError && (
+                <div className="provider-error">
+                  {earningsError}
+                </div>
               )}
 
-              {"☆".repeat(
-                5 -
-                Math.min(
-                  5,
-                  Math.max(
-                    0,
-                    Math.round(Number(reviewData.averageRating))
-                  )
-                )
+              <div className="provider-summary provider-earnings-summary">
+
+                <div className="provider-summary-card">
+                  <p>Total Earnings</p>
+                  <h2>
+                    {formatMoney(paymentSummary.totalEarnings)}
+                  </h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Pending Amount</p>
+                  <h2>
+                    {formatMoney(paymentSummary.pendingAmount)}
+                  </h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Paid Payments</p>
+                  <h2>{paymentSummary.paidPayments}</h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Pending Payments</p>
+                  <h2>{paymentSummary.pendingPayments}</h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Failed Payments</p>
+                  <h2>{paymentSummary.failedPayments}</h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>Refunded Amount</p>
+                  <h2>
+                    {formatMoney(paymentSummary.refundedAmount)}
+                  </h2>
+                </div>
+
+              </div>
+
+              <div className="provider-payment-note">
+                <strong>Note:</strong> Total Earnings represents
+                successful payments recorded by RIHAVO. It does not
+                necessarily mean that the amount has been transferred
+                to your bank account.
+              </div>
+
+            </section>
+          )}
+
+          {/* PAYMENT HISTORY */}
+          {activeSection === "history" && (
+            <section className="provider-section">
+
+              <div className="provider-section-heading">
+                <div>
+                  <span className="provider-eyebrow">
+                    TRANSACTION RECORDS
+                  </span>
+
+                  <h2>Payment History</h2>
+
+                  <p>
+                    Total Records: {earningsData.pagination.totalPayments}
+                  </p>
+                </div>
+
+                <button
+                  className="provider-btn refresh"
+                  onClick={loadEarnings}
+                  disabled={earningsLoading}
+                >
+                  {earningsLoading ? "Loading..." : "↻ Refresh"}
+                </button>
+              </div>
+
+              {earningsError && (
+                <div className="provider-error">
+                  {earningsError}
+                </div>
               )}
-            </div>
 
-            <strong>
-              {reviewData.totalReviews} Customer Reviews
-            </strong>
+              {earningsLoading ? (
+                <div className="provider-empty">
+                  Loading payment history...
+                </div>
+              ) : earningsData.payments.length === 0 ? (
+                <div className="provider-empty">
+                  <h3>No Payment Records Yet</h3>
 
-          </div>
+                  <p>
+                    Your service payment records will appear here
+                    when students make payments.
+                  </p>
+                </div>
+              ) : (
+                <div className="provider-payment-list">
 
-          {loading ? (
-            <p>Loading reviews...</p>
-          ) : reviewData.reviews.length === 0 ? (
-            <div className="provider-empty">
-              <h3>No Reviews Yet</h3>
+                  {earningsData.payments.map((payment) => (
 
-              <p>
-                Student reviews will appear here after completed services.
-              </p>
-            </div>
-          ) : (
-            reviewData.reviews.map((review) => (
-              <article
-                className="provider-review-card"
-                key={review._id}
-              >
+                    <article
+                      className="provider-payment-card"
+                      key={payment._id}
+                    >
 
-                <h4>
-                  {review.student?.fullName || "Student"}
-                </h4>
+                      <div className="provider-payment-top">
+
+                        <div>
+                          <h3>
+                            {payment.serviceRequest?.title ||
+                              "Service Payment"}
+                          </h3>
+
+                          <small>
+                            {formatCategory(
+                              payment.serviceRequest?.serviceCategory ||
+                              payment.serviceRequest?.category
+                            )}
+                          </small>
+                        </div>
+
+                        <span
+                          className={`provider-payment-status ${
+                            String(payment.status || "").toLowerCase()
+                          }`}
+                        >
+                          {formatPaymentStatus(payment.status)}
+                        </span>
+
+                      </div>
+
+                      <div className="provider-payment-details">
+
+                        <p>
+                          <strong>Student:</strong>{" "}
+                          {payment.student?.name ||
+                            payment.student?.fullName ||
+                            "Student"}
+                        </p>
+
+                        <p>
+                          <strong>Student Email:</strong>{" "}
+                          {payment.student?.email || "Not available"}
+                        </p>
+
+                        <p>
+                          <strong>Amount:</strong>{" "}
+                          {formatMoney(payment.amount)}
+                        </p>
+
+                        <p>
+                          <strong>Payment Method:</strong>{" "}
+                          {formatCategory(payment.paymentMethod)}
+                        </p>
+
+                        <p>
+                          <strong>Order ID:</strong>{" "}
+                          {payment.orderId || "Not available"}
+                        </p>
+
+                        <p>
+                          <strong>Payment Date:</strong>{" "}
+                          {formatDate(
+                            payment.paidAt || payment.createdAt
+                          )}
+                        </p>
+
+                      </div>
+
+                      {payment.failureReason && (
+                        <p className="provider-payment-failure">
+                          <strong>Payment Information:</strong>{" "}
+                          {payment.failureReason}
+                        </p>
+                      )}
+
+                    </article>
+
+                  ))}
+
+                </div>
+              )}
+
+            </section>
+          )}
+
+          {/* RATINGS AND REVIEWS */}
+          {activeSection === "reviews" && (
+            <section className="provider-section">
+
+              <div className="provider-section-heading">
+                <div>
+                  <span className="provider-eyebrow">
+                    CUSTOMER FEEDBACK
+                  </span>
+
+                  <h2>My Ratings & Reviews</h2>
+
+                  <p>
+                    See what students say about your services.
+                  </p>
+                </div>
+
+                <button
+                  className="provider-btn refresh"
+                  onClick={loadDashboard}
+                  disabled={loading}
+                >
+                  {loading ? "Loading..." : "↻ Refresh"}
+                </button>
+              </div>
+
+              {reviewError && (
+                <div className="provider-error">
+                  {reviewError}
+                </div>
+              )}
+
+              <div className="provider-rating-box">
+
+                <div className="provider-rating-number">
+                  ⭐ {Number(reviewData.averageRating).toFixed(1)} / 5
+                </div>
 
                 <div className="provider-stars">
+
                   {"★".repeat(
-                    Math.min(5, Math.max(0, Number(review.rating) || 0))
+                    Math.min(
+                      5,
+                      Math.max(
+                        0,
+                        Math.round(Number(reviewData.averageRating))
+                      )
+                    )
                   )}
 
                   {"☆".repeat(
                     5 -
-                    Math.min(5, Math.max(0, Number(review.rating) || 0))
-                  )}
-                </div>
-
-                <p>
-                  <strong>Service:</strong>{" "}
-                  {review.serviceRequest?.title || "Service"}
-                </p>
-
-                <p>
-                  {review.comment ||
-                    "No written feedback provided."}
-                </p>
-
-                <small>
-                  {formatDate(review.createdAt)}
-                </small>
-
-              </article>
-            ))
-          )}
-
-        </section>
-
-        {/* AVAILABLE REQUESTS */}
-        <section className="provider-section">
-
-          <div className="provider-section-heading">
-            <div>
-              <span className="provider-eyebrow">
-                NEW OPPORTUNITIES
-              </span>
-
-              <h2>Available Service Requests</h2>
-
-              <p>
-                Accept or reject requests matching your services.
-              </p>
-            </div>
-
-            <button
-              className="provider-btn refresh"
-              onClick={loadDashboard}
-              disabled={loading}
-            >
-              ↻ Refresh
-            </button>
-          </div>
-
-          {availableError && (
-            <div className="provider-error">
-              {availableError}
-            </div>
-          )}
-
-          {loading ? (
-            <p>Loading available requests...</p>
-          ) : availableRequests.length === 0 ? (
-            <div className="provider-empty">
-              <h3>No Available Requests</h3>
-              <p>
-                New matching service requests will appear here.
-              </p>
-            </div>
-          ) : (
-            availableRequests.map((request) => (
-              <article
-                className="provider-request-card"
-                key={request._id}
-              >
-
-                <div className="provider-request-top">
-                  <h3>{request.title}</h3>
-
-                  <span className="provider-status">
-                    Pending
-                  </span>
-                </div>
-
-                <div className="provider-request-details">
-
-                  <p>
-                    <strong>Student:</strong>{" "}
-                    {request.student?.fullName || "Student"}
-                  </p>
-
-                  <p>
-                    <strong>Student Phone:</strong>{" "}
-                    {request.student?.phone || "Not provided"}
-                  </p>
-
-                  <p>
-                    <strong>Category:</strong>{" "}
-                    {formatCategory(request.serviceCategory)}
-                  </p>
-
-                  <p>
-                    <strong>Description:</strong>{" "}
-                    {request.description}
-                  </p>
-
-                  <p>
-                    <strong>Service Area:</strong>{" "}
-                    {request.serviceArea}
-                  </p>
-
-                  <p>
-                    <strong>Address:</strong>{" "}
-                    {request.serviceAddress}
-                  </p>
-
-                  <p>
-                    <strong>Contact:</strong>{" "}
-                    {request.contactNumber}
-                  </p>
-
-                  <p>
-                    <strong>Preferred Date:</strong>{" "}
-                    {formatDate(request.preferredDate)}
-                  </p>
-
-                </div>
-
-                <div className="provider-action-area">
-
-                  <label>
-                    <strong>Your Service Charges (PKR)</strong>
-                  </label>
-
-                  <br />
-
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="Enter your charges"
-                    value={charges[request._id] ?? ""}
-                    onChange={(e) =>
-                      handleChargesChange(
-                        request._id,
-                        e.target.value
+                    Math.min(
+                      5,
+                      Math.max(
+                        0,
+                        Math.round(Number(reviewData.averageRating))
                       )
-                    }
-                  />
-
-                  <div>
-                    <button
-                      className="provider-btn"
-                      onClick={() =>
-                        respondToRequest(request, "accept")
-                      }
-                      disabled={actionLoading === request._id}
-                    >
-                      {actionLoading === request._id
-                        ? "Processing..."
-                        : "Accept Request"}
-                    </button>
-
-                    <button
-                      className="provider-btn reject"
-                      onClick={() =>
-                        respondToRequest(request, "reject")
-                      }
-                      disabled={actionLoading === request._id}
-                    >
-                      Reject
-                    </button>
-                  </div>
+                    )
+                  )}
 
                 </div>
 
-              </article>
-            ))
-          )}
+                <strong>
+                  {reviewData.totalReviews} Customer Reviews
+                </strong>
 
-        </section>
+              </div>
 
-        {/* MY SERVICE REQUESTS */}
-        <section className="provider-section">
+              {loading ? (
+                <p>Loading reviews...</p>
+              ) : reviewData.reviews.length === 0 ? (
+                <div className="provider-empty">
+                  <h3>No Reviews Yet</h3>
 
-          <div className="provider-section-heading">
-            <div>
-              <span className="provider-eyebrow">
-                YOUR WORK
-              </span>
-
-              <h2>My Service Requests</h2>
-
-              <p>
-                Manage the requests you have accepted.
-              </p>
-            </div>
-
-            <button
-              className="provider-btn refresh"
-              onClick={loadDashboard}
-              disabled={loading}
-            >
-              ↻ Refresh
-            </button>
-          </div>
-
-          {myRequestsError && (
-            <div className="provider-error">
-              {myRequestsError}
-            </div>
-          )}
-
-          {loading ? (
-            <p>Loading your service requests...</p>
-          ) : myRequests.length === 0 ? (
-            <div className="provider-empty">
-              <h3>No Assigned Requests</h3>
-
-              <p>
-                Your accepted requests will appear here.
-              </p>
-            </div>
-          ) : (
-            myRequests.map((request) => (
-              <article
-                className="provider-request-card"
-                key={request._id}
-              >
-
-                <div className="provider-request-top">
-
-                  <h3>{request.title}</h3>
-
-                  <span
-                    className={`provider-status ${request.status}`}
+                  <p>
+                    Student reviews will appear here after completed services.
+                  </p>
+                </div>
+              ) : (
+                reviewData.reviews.map((review) => (
+                  <article
+                    className="provider-review-card"
+                    key={review._id}
                   >
-                    {formatCategory(request.status)}
+
+                    <h4>
+                      {review.student?.fullName || "Student"}
+                    </h4>
+
+                    <div className="provider-stars">
+
+                      {"★".repeat(
+                        Math.min(
+                          5,
+                          Math.max(0, Number(review.rating) || 0)
+                        )
+                      )}
+
+                      {"☆".repeat(
+                        5 -
+                        Math.min(
+                          5,
+                          Math.max(0, Number(review.rating) || 0)
+                        )
+                      )}
+
+                    </div>
+
+                    <p>
+                      <strong>Service:</strong>{" "}
+                      {review.serviceRequest?.title || "Service"}
+                    </p>
+
+                    <p>
+                      {review.comment ||
+                        "No written feedback provided."}
+                    </p>
+
+                    <small>
+                      {formatDate(review.createdAt)}
+                    </small>
+
+                  </article>
+                ))
+              )}
+
+            </section>
+          )}
+
+          {/* AVAILABLE REQUESTS */}
+          {activeSection === "available" && (
+            <section className="provider-section">
+
+              <div className="provider-section-heading">
+                <div>
+                  <span className="provider-eyebrow">
+                    NEW OPPORTUNITIES
                   </span>
 
+                  <h2>Available Service Requests</h2>
+
+                  <p>
+                    Accept or reject requests matching your services.
+                  </p>
                 </div>
 
-                <div className="provider-request-details">
+                <button
+                  className="provider-btn refresh"
+                  onClick={loadDashboard}
+                  disabled={loading}
+                >
+                  ↻ Refresh
+                </button>
+              </div>
 
-                  <p>
-                    <strong>Student:</strong>{" "}
-                    {request.student?.fullName || "Student"}
-                  </p>
-
-                  <p>
-                    <strong>Phone:</strong>{" "}
-                    {request.student?.phone || "Not provided"}
-                  </p>
-
-                  <p>
-                    <strong>Category:</strong>{" "}
-                    {formatCategory(request.serviceCategory)}
-                  </p>
-
-                  <p>
-                    <strong>Description:</strong>{" "}
-                    {request.description}
-                  </p>
-
-                  <p>
-                    <strong>Service Area:</strong>{" "}
-                    {request.serviceArea}
-                  </p>
-
-                  <p>
-                    <strong>Preferred Date:</strong>{" "}
-                    {formatDate(request.preferredDate)}
-                  </p>
-
-                  <p>
-                    <strong>Agreed Charges:</strong>{" "}
-                    {request.agreedCharges !== null &&
-                    request.agreedCharges !== undefined
-                      ? formatMoney(request.agreedCharges)
-                      : "Not agreed"}
-                  </p>
-
+              {availableError && (
+                <div className="provider-error">
+                  {availableError}
                 </div>
+              )}
 
-                <div className="provider-action-area">
+              {loading ? (
+                <p>Loading available requests...</p>
+              ) : availableRequests.length === 0 ? (
+                <div className="provider-empty">
+                  <h3>No Available Requests</h3>
 
-                  {request.status === "accepted" && (
-                    <button
-                      className="provider-btn"
-                      onClick={() => updateProgress(request)}
-                      disabled={actionLoading === request._id}
-                    >
-                      {actionLoading === request._id
-                        ? "Updating..."
-                        : "Start Service"}
-                    </button>
-                  )}
-
-                  {request.status === "in_progress" && (
-                    <button
-                      className="provider-btn complete"
-                      onClick={() => updateProgress(request)}
-                      disabled={actionLoading === request._id}
-                    >
-                      {actionLoading === request._id
-                        ? "Updating..."
-                        : "Mark Completed"}
-                    </button>
-                  )}
-
-                  {request.status === "completed" && (
-                    <p className="provider-completed-message">
-                      ✓ Service Completed
-                    </p>
-                  )}
-
-                  {request.providerResponse && (
-                    <p>
-                      <strong>Your Response:</strong>{" "}
-                      {request.providerResponse}
-                    </p>
-                  )}
-
+                  <p>
+                    New matching service requests will appear here.
+                  </p>
                 </div>
+              ) : (
+                availableRequests.map((request) => (
+                  <article
+                    className="provider-request-card"
+                    key={request._id}
+                  >
 
-              </article>
-            ))
+                    <div className="provider-request-top">
+                      <h3>{request.title}</h3>
+
+                      <span className="provider-status">
+                        Pending
+                      </span>
+                    </div>
+
+                    <div className="provider-request-details">
+
+                      <p>
+                        <strong>Student:</strong>{" "}
+                        {request.student?.fullName || "Student"}
+                      </p>
+
+                      <p>
+                        <strong>Student Phone:</strong>{" "}
+                        {request.student?.phone || "Not provided"}
+                      </p>
+
+                      <p>
+                        <strong>Category:</strong>{" "}
+                        {formatCategory(request.serviceCategory)}
+                      </p>
+
+                      <p>
+                        <strong>Description:</strong>{" "}
+                        {request.description}
+                      </p>
+
+                      <p>
+                        <strong>Service Area:</strong>{" "}
+                        {request.serviceArea}
+                      </p>
+
+                      <p>
+                        <strong>Address:</strong>{" "}
+                        {request.serviceAddress}
+                      </p>
+
+                      <p>
+                        <strong>Contact:</strong>{" "}
+                        {request.contactNumber}
+                      </p>
+
+                      <p>
+                        <strong>Preferred Date:</strong>{" "}
+                        {formatDate(request.preferredDate)}
+                      </p>
+
+                    </div>
+
+                    <div className="provider-action-area">
+
+                      <label>
+                        <strong>Your Service Charges (PKR)</strong>
+                      </label>
+
+                      <br />
+
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="Enter your charges"
+                        value={charges[request._id] ?? ""}
+                        onChange={(e) =>
+                          handleChargesChange(
+                            request._id,
+                            e.target.value
+                          )
+                        }
+                      />
+
+                      <div>
+
+                        <button
+                          className="provider-btn"
+                          onClick={() =>
+                            respondToRequest(request, "accept")
+                          }
+                          disabled={actionLoading === request._id}
+                        >
+                          {actionLoading === request._id
+                            ? "Processing..."
+                            : "Accept Request"}
+                        </button>
+
+                        <button
+                          className="provider-btn reject"
+                          onClick={() =>
+                            respondToRequest(request, "reject")
+                          }
+                          disabled={actionLoading === request._id}
+                        >
+                          Reject
+                        </button>
+
+                      </div>
+
+                    </div>
+
+                  </article>
+                ))
+              )}
+
+            </section>
           )}
 
-        </section>
+          {/* MY SERVICE REQUESTS */}
+          {activeSection === "requests" && (
+            <section className="provider-section">
 
-      </main>
+              <div className="provider-section-heading">
+                <div>
+                  <span className="provider-eyebrow">
+                    YOUR WORK
+                  </span>
 
-      {/* FOOTER */}
-      <footer className="provider-footer">
-        <h2>RIHAVO.</h2>
+                  <h2>My Service Requests</h2>
 
-        <p>Find Your Place. Live Your Way.</p>
+                  <p>
+                    Manage the requests you have accepted.
+                  </p>
+                </div>
 
-        <small>
-          © 2026 RIHAVO. All rights reserved.
-        </small>
-      </footer>
+                <button
+                  className="provider-btn refresh"
+                  onClick={loadDashboard}
+                  disabled={loading}
+                >
+                  ↻ Refresh
+                </button>
+              </div>
+
+              {myRequestsError && (
+                <div className="provider-error">
+                  {myRequestsError}
+                </div>
+              )}
+
+              {loading ? (
+                <p>Loading your service requests...</p>
+              ) : myRequests.length === 0 ? (
+                <div className="provider-empty">
+                  <h3>No Assigned Requests</h3>
+
+                  <p>
+                    Your accepted requests will appear here.
+                  </p>
+                </div>
+              ) : (
+                myRequests.map((request) => (
+                  <article
+                    className="provider-request-card"
+                    key={request._id}
+                  >
+
+                    <div className="provider-request-top">
+
+                      <h3>{request.title}</h3>
+
+                      <span
+                        className={`provider-status ${request.status}`}
+                      >
+                        {formatCategory(request.status)}
+                      </span>
+
+                    </div>
+
+                    <div className="provider-request-details">
+
+                      <p>
+                        <strong>Student:</strong>{" "}
+                        {request.student?.fullName || "Student"}
+                      </p>
+
+                      <p>
+                        <strong>Phone:</strong>{" "}
+                        {request.student?.phone || "Not provided"}
+                      </p>
+
+                      <p>
+                        <strong>Category:</strong>{" "}
+                        {formatCategory(request.serviceCategory)}
+                      </p>
+
+                      <p>
+                        <strong>Description:</strong>{" "}
+                        {request.description}
+                      </p>
+
+                      <p>
+                        <strong>Service Area:</strong>{" "}
+                        {request.serviceArea}
+                      </p>
+
+                      <p>
+                        <strong>Preferred Date:</strong>{" "}
+                        {formatDate(request.preferredDate)}
+                      </p>
+
+                      <p>
+                        <strong>Agreed Charges:</strong>{" "}
+                        {request.agreedCharges !== null &&
+                        request.agreedCharges !== undefined
+                          ? formatMoney(request.agreedCharges)
+                          : "Not agreed"}
+                      </p>
+
+                    </div>
+
+                    <div className="provider-action-area">
+
+                      {request.status === "accepted" && (
+                        <button
+                          className="provider-btn"
+                          onClick={() => updateProgress(request)}
+                          disabled={actionLoading === request._id}
+                        >
+                          {actionLoading === request._id
+                            ? "Updating..."
+                            : "Start Service"}
+                        </button>
+                      )}
+
+                      {request.status === "in_progress" && (
+                        <button
+                          className="provider-btn complete"
+                          onClick={() => updateProgress(request)}
+                          disabled={actionLoading === request._id}
+                        >
+                          {actionLoading === request._id
+                            ? "Updating..."
+                            : "Mark Completed"}
+                        </button>
+                      )}
+
+                      {request.status === "completed" && (
+                        <p className="provider-completed-message">
+                          ✓ Service Completed
+                        </p>
+                      )}
+
+                      {request.providerResponse && (
+                        <p>
+                          <strong>Your Response:</strong>{" "}
+                          {request.providerResponse}
+                        </p>
+                      )}
+
+                    </div>
+
+                  </article>
+                ))
+              )}
+
+            </section>
+          )}
+
+          {/* FOOTER */}
+          <footer className="provider-footer">
+            <h2>RIHAVO.</h2>
+
+            <p>Find Your Place. Live Your Way.</p>
+
+            <small>
+              © 2026 RIHAVO. All rights reserved.
+            </small>
+          </footer>
+
+        </main>
+
+      </div>
 
     </div>
   );
