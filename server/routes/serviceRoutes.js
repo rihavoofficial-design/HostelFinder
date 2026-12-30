@@ -22,6 +22,67 @@ const {
 } = require("../middleware/authMiddleware");
 
 // =====================================
+// SERVICE PROVIDER ROUTES
+// =====================================
+
+// Get all matching available service requests
+router.get(
+  "/available",
+  protect,
+  authorizeRoles("service_provider"),
+  getAvailableServiceRequests
+);
+
+// Get provider's assigned jobs
+router.get(
+  "/provider/my-requests",
+  protect,
+  authorizeRoles("service_provider"),
+  getProviderServiceRequests
+);
+
+// Get all quotations submitted by provider
+// IMPORTANT: Keep this route BEFORE "/:id/quotations"
+router.get(
+  "/provider/quotations",
+  protect,
+  authorizeRoles("service_provider"),
+  getProviderQuotations
+);
+
+// Submit a quotation for a service request
+router.post(
+  "/:id/quotations",
+  protect,
+  authorizeRoles("service_provider"),
+  submitQuotation
+);
+
+// Withdraw a pending quotation
+router.put(
+  "/:id/quotations/:quotationId/withdraw",
+  protect,
+  authorizeRoles("service_provider"),
+  withdrawQuotation
+);
+
+// Legacy route - kept for compatibility
+router.put(
+  "/:id/respond",
+  protect,
+  authorizeRoles("service_provider"),
+  respondToServiceRequest
+);
+
+// Update assigned service job progress
+router.put(
+  "/:id/progress",
+  protect,
+  authorizeRoles("service_provider"),
+  updateServiceProgress
+);
+
+// =====================================
 // STUDENT ROUTES
 // =====================================
 
@@ -63,66 +124,6 @@ router.put(
   protect,
   authorizeRoles("student"),
   cancelServiceRequest
-);
-
-// =====================================
-// SERVICE PROVIDER ROUTES
-// =====================================
-
-// Get all matching available service requests
-router.get(
-  "/available",
-  protect,
-  authorizeRoles("service_provider"),
-  getAvailableServiceRequests
-);
-
-// Get provider's assigned jobs
-router.get(
-  "/provider/my-requests",
-  protect,
-  authorizeRoles("service_provider"),
-  getProviderServiceRequests
-);
-
-// Get all quotations submitted by provider
-router.get(
-  "/provider/quotations",
-  protect,
-  authorizeRoles("service_provider"),
-  getProviderQuotations
-);
-
-// Submit a quotation for a service request
-router.post(
-  "/:id/quotations",
-  protect,
-  authorizeRoles("service_provider"),
-  submitQuotation
-);
-
-// Withdraw a pending quotation
-router.put(
-  "/:id/quotations/:quotationId/withdraw",
-  protect,
-  authorizeRoles("service_provider"),
-  withdrawQuotation
-);
-
-// Legacy route - kept for compatibility
-router.put(
-  "/:id/respond",
-  protect,
-  authorizeRoles("service_provider"),
-  respondToServiceRequest
-);
-
-// Update assigned service job progress
-router.put(
-  "/:id/progress",
-  protect,
-  authorizeRoles("service_provider"),
-  updateServiceProgress
 );
 
 module.exports = router;
