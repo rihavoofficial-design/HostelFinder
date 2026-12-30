@@ -60,6 +60,7 @@ function ServiceProviderDashboard({ onLogout }) {
 
   const [availableRequests, setAvailableRequests] = useState([]);
   const [myRequests, setMyRequests] = useState([]);
+  const [myQuotations, setMyQuotations] = useState([]);
 
   const [reviewData, setReviewData] = useState({
     totalReviews: 0,
@@ -93,17 +94,18 @@ function ServiceProviderDashboard({ onLogout }) {
   const [myRequestsError, setMyRequestsError] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [earningsError, setEarningsError] = useState("");
+  const [quotationsError, setQuotationsError] = useState("");
 
   const [message, setMessage] = useState("");
   const [actionLoading, setActionLoading] = useState(null);
 
-  const [charges, setCharges] = useState({});
+  const [quotationForms, setQuotationForms] = useState({});
 
-  // SIDEBAR NAVIGATION
+  // SIDEBAR
   const [activeSection, setActiveSection] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // PROFILE EDITING
+  // PROFILE
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [pictureUploading, setPictureUploading] = useState(false);
@@ -127,6 +129,7 @@ function ServiceProviderDashboard({ onLogout }) {
     { id: "history", label: "Payment History", icon: "▤" },
     { id: "reviews", label: "My Ratings & Reviews", icon: "★" },
     { id: "available", label: "Available Requests", icon: "⌕" },
+    { id: "quotations", label: "My Quotations", icon: "▧" },
     { id: "requests", label: "My Service Requests", icon: "▣" }
   ];
 
@@ -138,21 +141,20 @@ function ServiceProviderDashboard({ onLogout }) {
     setIsEditingProfile(false);
   };
 
-  // LOAD USER FROM LOCAL STORAGE
+  // LOAD USER
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem("user");
 
       if (savedUser) {
-        const parsedUser = JSON.parse(savedUser);
-        setUser(parsedUser);
+        setUser(JSON.parse(savedUser));
       }
     } catch {
       setUser(null);
     }
   }, []);
 
-  // UPDATE PROFILE FORM WHEN USER LOADS
+  // SYNC PROFILE FORM
   useEffect(() => {
     if (!user) return;
 
@@ -183,7 +185,7 @@ function ServiceProviderDashboard({ onLogout }) {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
-        ...(options.body
+        ...(options.body && !(options.body instanceof FormData)
           ? { "Content-Type": "application/json" }
           : {}),
         ...options.headers
@@ -199,13 +201,13 @@ function ServiceProviderDashboard({ onLogout }) {
     return data;
   };
 
-  // SAVE USER LOCALLY
+  // SAVE USER
   const saveUserLocally = (updatedUser) => {
     setUser(updatedUser);
     localStorage.setItem("user", JSON.stringify(updatedUser));
   };
 
-  // LOAD PROVIDER EARNINGS
+  // LOAD EARNINGS
   const loadEarnings = useCallback(async () => {
     const token = localStorage.getItem("token");
 
@@ -263,11 +265,13 @@ function ServiceProviderDashboard({ onLogout }) {
     setAvailableError("");
     setMyRequestsError("");
     setReviewError("");
+    setQuotationsError("");
 
     const results = await Promise.allSettled([
       fetchJSON(`${API}/services/available`, token),
       fetchJSON(`${API}/services/provider/my-requests`, token),
-      fetchJSON(`${API}/reviews/provider`, token)
+      fetchJSON(`${API}/reviews/provider`, token),
+      fetchJSON(`${API}/services/provider/quotations`, token)
     ]);
 
     if (results[0].status === "fulfilled") {
@@ -290,6 +294,12 @@ function ServiceProviderDashboard({ onLogout }) {
       });
     } else {
       setReviewError(results[2].reason.message);
+    }
+
+    if (results[3].status === "fulfilled") {
+      setMyQuotations(results[3].value.quotations || []);
+    } else {
+      setQuotationsError(results[3].reason.message);
     }
 
     setLoading(false);
@@ -325,7 +335,7 @@ function ServiceProviderDashboard({ onLogout }) {
     });
   };
 
-  // CANCEL PROFILE EDITING
+  // CANCEL PROFILE EDIT
   const cancelProfileEditing = () => {
     setIsEditingProfile(false);
     setProfileError("");
@@ -350,7 +360,7 @@ function ServiceProviderDashboard({ onLogout }) {
     }
   };
 
-  // PROFILE INPUT CHANGE
+  // PROFILE INPUT
   const handleProfileChange = (e) => {
     const { name, value } = e.target;
 
@@ -360,7 +370,7 @@ function ServiceProviderDashboard({ onLogout }) {
     }));
   };
 
-  // SERVICE CATEGORY SELECTION
+  // CATEGORY SELECTION
   const handleCategoryToggle = (category) => {
     setProfileForm((previous) => {
       const alreadySelected =
@@ -377,7 +387,7 @@ function ServiceProviderDashboard({ onLogout }) {
     });
   };
 
-  // SAVE PROFILE CHANGES
+  // SAVE PROFILE
   const saveProfileChanges = async (e) => {
     e.preventDefault();
 
@@ -388,13 +398,8 @@ function ServiceProviderDashboard({ onLogout }) {
       return;
     }
 
-    if (!profileForm.fullName.trim()) {
-      setProfileError("Please enter your full name.");
-      return;
-    }
-
-    if (!profileForm.phone.trim()) {
-      setProfileError("Please enter your phone number.");
+    if (!profileForm.fullName.trim() || !profileForm.phone.trim()) {
+      setProfileError("Please enter your name and phone number.");
       return;
     }
 
@@ -454,7 +459,6 @@ function ServiceProviderDashboard({ onLogout }) {
 
       setIsEditingProfile(false);
       setMessage(data.message || "Profile updated successfully!");
-
     } catch (error) {
       setProfileError(error.message);
     } finally {
@@ -520,16 +524,13 @@ function ServiceProviderDashboard({ onLogout }) {
           ...data.user
         });
       } else if (data.profilePicture) {
-        const updatedUser = {
+        saveUserLocally({
           ...user,
           profilePicture: data.profilePicture
-        };
-
-        saveUserLocally(updatedUser);
+        });
       }
 
       setMessage("Profile picture uploaded successfully!");
-
     } catch (error) {
       setProfileError(error.message);
     } finally {
@@ -538,16 +539,24 @@ function ServiceProviderDashboard({ onLogout }) {
     }
   };
 
-  // CHANGE REQUEST CHARGES
-  const handleChargesChange = (requestId, value) => {
-    setCharges((previous) => ({
+  // UPDATE QUOTATION FORM
+  const handleQuotationChange = (requestId, field, value) => {
+    setQuotationForms((previous) => ({
       ...previous,
-      [requestId]: value
+      [requestId]: {
+        price: "",
+        labourCharges: "",
+        materialCharges: "",
+        estimatedTime: "",
+        details: "",
+        ...previous[requestId],
+        [field]: value
+      }
     }));
   };
 
-  // ACCEPT OR REJECT SERVICE REQUEST
-  const respondToRequest = async (request, action) => {
+  // SUBMIT QUOTATION
+  const submitQuotation = async (request) => {
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -555,18 +564,29 @@ function ServiceProviderDashboard({ onLogout }) {
       return;
     }
 
-    const agreedCharges = charges[request._id];
+    const form = quotationForms[request._id] || {};
+
+    const price = Number(form.price);
+    const labourCharges = Number(form.labourCharges || 0);
+    const materialCharges = Number(form.materialCharges || 0);
+
+    if (!Number.isFinite(price) || price <= 0) {
+      setAvailableError("Please enter a quotation price greater than zero.");
+      return;
+    }
 
     if (
-      action === "accept" &&
-      (
-        agreedCharges === undefined ||
-        agreedCharges === "" ||
-        !Number.isFinite(Number(agreedCharges)) ||
-        Number(agreedCharges) < 0
-      )
+      !Number.isFinite(labourCharges) ||
+      labourCharges < 0 ||
+      !Number.isFinite(materialCharges) ||
+      materialCharges < 0
     ) {
-      setAvailableError("Please enter valid service charges.");
+      setAvailableError("Please enter valid labour and material charges.");
+      return;
+    }
+
+    if (!form.estimatedTime?.trim()) {
+      setAvailableError("Please enter the estimated completion time.");
       return;
     }
 
@@ -576,27 +596,34 @@ function ServiceProviderDashboard({ onLogout }) {
       setMessage("");
 
       const data = await fetchJSON(
-        `${API}/services/${request._id}/respond`,
+        `${API}/services/${request._id}/quotations`,
         token,
         {
-          method: "PUT",
+          method: "POST",
           body: JSON.stringify({
-            action,
-            ...(action === "accept"
-              ? { agreedCharges: Number(agreedCharges) }
-              : {}),
-            providerResponse:
-              action === "accept"
-                ? "I have accepted this service request."
-                : "I am unable to accept this request."
+            price,
+            labourCharges,
+            materialCharges,
+            estimatedTime: form.estimatedTime.trim(),
+            details: (form.details || "").trim()
           })
         }
       );
 
-      setMessage(data.message || "Request updated successfully.");
+      setMessage(data.message || "Quotation submitted successfully!");
+
+      setQuotationForms((previous) => ({
+        ...previous,
+        [request._id]: {
+          price: "",
+          labourCharges: "",
+          materialCharges: "",
+          estimatedTime: "",
+          details: ""
+        }
+      }));
 
       await loadDashboard();
-
     } catch (error) {
       setAvailableError(error.message);
     } finally {
@@ -604,7 +631,59 @@ function ServiceProviderDashboard({ onLogout }) {
     }
   };
 
-  // START OR COMPLETE SERVICE
+  // WITHDRAW QUOTATION
+  const withdrawQuotation = async (item) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setQuotationsError("Please login again.");
+      return;
+    }
+
+    const requestId =
+      item.serviceRequest?._id ||
+      item.serviceRequest ||
+      item.request?._id ||
+      item.requestId;
+
+    const quotationId =
+      item.quotation?._id ||
+      item.quotationId ||
+      item._id;
+
+    if (!requestId || !quotationId) {
+      setQuotationsError("Unable to identify this quotation.");
+      return;
+    }
+
+    if (!window.confirm("Are you sure you want to withdraw this quotation?")) {
+      return;
+    }
+
+    try {
+      setActionLoading(quotationId);
+      setQuotationsError("");
+      setMessage("");
+
+      const data = await fetchJSON(
+        `${API}/services/${requestId}/quotations/${quotationId}/withdraw`,
+        token,
+        {
+          method: "PUT"
+        }
+      );
+
+      setMessage(data.message || "Quotation withdrawn successfully.");
+
+      await loadDashboard();
+    } catch (error) {
+      setQuotationsError(error.message);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // UPDATE SERVICE PROGRESS
   const updateProgress = async (request) => {
     const token = localStorage.getItem("token");
 
@@ -645,7 +724,6 @@ function ServiceProviderDashboard({ onLogout }) {
       );
 
       await loadDashboard();
-
     } catch (error) {
       setMyRequestsError(error.message);
     } finally {
@@ -655,14 +733,25 @@ function ServiceProviderDashboard({ onLogout }) {
 
   const paymentSummary = earningsData.summary;
 
+  // QUOTATION DATA HELPERS
+  const getQuotationRequest = (item) => {
+    return item.serviceRequest || item.request || {};
+  };
+
+  const getQuotationDetails = (item) => {
+    return item.quotation || item;
+  };
+
+  const getQuotationStatus = (item) => {
+    return getQuotationDetails(item).status || "pending";
+  };
+
   return (
     <div className="provider-dashboard">
 
       {/* HEADER */}
       <header className="provider-header">
-
         <div className="provider-header-brand">
-
           <button
             className="provider-mobile-menu"
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -675,32 +764,19 @@ function ServiceProviderDashboard({ onLogout }) {
             <div className="provider-logo">
               RIHAVO<span>.</span>
             </div>
-
             <small>Service Provider Dashboard</small>
           </div>
-
         </div>
 
         <div className="provider-header-right">
-
-          <strong>
-            {user?.fullName || "Service Provider"}
-          </strong>
-
+          <strong>{user?.fullName || "Service Provider"}</strong>
           <NotificationBell />
-
-          <button onClick={onLogout}>
-            Logout
-          </button>
-
+          <button onClick={onLogout}>Logout</button>
         </div>
-
       </header>
 
-      {/* MAIN LAYOUT */}
       <div className="provider-layout">
 
-        {/* MOBILE SIDEBAR OVERLAY */}
         {sidebarOpen && (
           <div
             className="provider-sidebar-overlay"
@@ -714,15 +790,10 @@ function ServiceProviderDashboard({ onLogout }) {
             sidebarOpen ? "provider-sidebar-open" : ""
           }`}
         >
-
           <div className="provider-sidebar-profile">
-
             <div className="provider-avatar">
               {user?.profilePicture ? (
-                <img
-                  src={user.profilePicture}
-                  alt="Profile"
-                />
+                <img src={user.profilePicture} alt="Profile" />
               ) : (
                 user?.fullName
                   ? user.fullName.charAt(0).toUpperCase()
@@ -731,21 +802,14 @@ function ServiceProviderDashboard({ onLogout }) {
             </div>
 
             <div>
-              <strong>
-                {user?.fullName || "Service Provider"}
-              </strong>
-
+              <strong>{user?.fullName || "Service Provider"}</strong>
               <small>Service Provider</small>
             </div>
-
           </div>
 
-          <div className="provider-sidebar-label">
-            MAIN MENU
-          </div>
+          <div className="provider-sidebar-label">MAIN MENU</div>
 
           <nav className="provider-sidebar-nav">
-
             {menuItems.map((item) => (
               <button
                 key={item.id}
@@ -754,11 +818,7 @@ function ServiceProviderDashboard({ onLogout }) {
                 }`}
                 onClick={() => handleNavigation(item.id)}
               >
-
-                <span className="provider-sidebar-icon">
-                  {item.icon}
-                </span>
-
+                <span className="provider-sidebar-icon">{item.icon}</span>
                 <span>{item.label}</span>
 
                 {item.id === "available" &&
@@ -768,13 +828,17 @@ function ServiceProviderDashboard({ onLogout }) {
                     </span>
                   )}
 
+                {item.id === "quotations" &&
+                  myQuotations.length > 0 && (
+                    <span className="provider-sidebar-badge">
+                      {myQuotations.length}
+                    </span>
+                  )}
               </button>
             ))}
-
           </nav>
 
           <div className="provider-sidebar-bottom">
-
             <button
               className="provider-sidebar-link provider-sidebar-logout"
               onClick={onLogout}
@@ -787,17 +851,13 @@ function ServiceProviderDashboard({ onLogout }) {
               RIHAVO.
               <small>Find Your Place. Live Your Way.</small>
             </div>
-
           </div>
-
         </aside>
 
         {/* MAIN CONTENT */}
         <main className="provider-content">
 
-          {/* PAGE TITLE */}
           <div className="provider-page-heading">
-
             <div>
               <span className="provider-eyebrow">
                 SERVICE PROVIDER PANEL
@@ -822,41 +882,37 @@ function ServiceProviderDashboard({ onLogout }) {
             >
               {loading ? "Loading..." : "↻ Refresh"}
             </button>
-
           </div>
 
           {message && (
-            <div className="provider-success">
-              {message}
-            </div>
+            <div className="provider-success">{message}</div>
           )}
 
           {/* DASHBOARD */}
           {activeSection === "dashboard" && (
             <>
-
               <section className="provider-welcome">
-
                 <span className="provider-eyebrow">
                   YOUR BUSINESS OVERVIEW
                 </span>
 
-                <h2>
-                  Welcome, {user?.fullName || "Provider"}!
-                </h2>
+                <h2>Welcome, {user?.fullName || "Provider"}!</h2>
 
                 <p>
-                  Manage your services, requests, earnings and
-                  customer reviews from one place.
+                  Manage your services, quotations, earnings and customer
+                  reviews from one place.
                 </p>
-
               </section>
 
               <section className="provider-summary">
-
                 <div className="provider-summary-card">
                   <p>Available Requests</p>
                   <h2>{availableRequests.length}</h2>
+                </div>
+
+                <div className="provider-summary-card">
+                  <p>My Quotations</p>
+                  <h2>{myQuotations.length}</h2>
                 </div>
 
                 <div className="provider-summary-card">
@@ -866,32 +922,24 @@ function ServiceProviderDashboard({ onLogout }) {
 
                 <div className="provider-summary-card">
                   <p>Average Rating</p>
-                  <h2>
-                    ⭐ {Number(reviewData.averageRating).toFixed(1)}
-                  </h2>
+                  <h2>⭐ {Number(reviewData.averageRating).toFixed(1)}</h2>
                 </div>
 
                 <div className="provider-summary-card">
                   <p>Total Reviews</p>
                   <h2>{reviewData.totalReviews}</h2>
                 </div>
-
               </section>
 
               <section className="provider-summary provider-earnings-summary">
-
                 <div className="provider-summary-card">
                   <p>Total Earnings</p>
-                  <h2>
-                    {formatMoney(paymentSummary.totalEarnings)}
-                  </h2>
+                  <h2>{formatMoney(paymentSummary.totalEarnings)}</h2>
                 </div>
 
                 <div className="provider-summary-card">
                   <p>Pending Amount</p>
-                  <h2>
-                    {formatMoney(paymentSummary.pendingAmount)}
-                  </h2>
+                  <h2>{formatMoney(paymentSummary.pendingAmount)}</h2>
                 </div>
 
                 <div className="provider-summary-card">
@@ -903,32 +951,32 @@ function ServiceProviderDashboard({ onLogout }) {
                   <p>Pending Payments</p>
                   <h2>{paymentSummary.pendingPayments}</h2>
                 </div>
-
               </section>
 
               <section className="provider-section">
-
                 <div className="provider-section-heading">
                   <div>
-                    <span className="provider-eyebrow">
-                      QUICK OVERVIEW
-                    </span>
-
+                    <span className="provider-eyebrow">QUICK OVERVIEW</span>
                     <h2>Account Activity</h2>
                   </div>
                 </div>
 
                 <div className="provider-quick-links">
-
                   <button onClick={() => handleNavigation("available")}>
                     <span>⌕</span>
-                    <strong>View Available Requests</strong>
+                    <strong>Available Requests</strong>
                     <small>Explore new service opportunities</small>
+                  </button>
+
+                  <button onClick={() => handleNavigation("quotations")}>
+                    <span>▧</span>
+                    <strong>My Quotations</strong>
+                    <small>Manage your submitted quotations</small>
                   </button>
 
                   <button onClick={() => handleNavigation("requests")}>
                     <span>▣</span>
-                    <strong>Manage My Requests</strong>
+                    <strong>My Service Requests</strong>
                     <small>Track your accepted services</small>
                   </button>
 
@@ -937,29 +985,19 @@ function ServiceProviderDashboard({ onLogout }) {
                     <strong>Customer Reviews</strong>
                     <small>Check your customer feedback</small>
                   </button>
-
                 </div>
-
               </section>
-
             </>
           )}
 
           {/* MY PROFILE */}
           {activeSection === "profile" && (
             <section className="provider-section">
-
               <div className="provider-section-heading">
                 <div>
-                  <span className="provider-eyebrow">
-                    YOUR ACCOUNT
-                  </span>
-
+                  <span className="provider-eyebrow">YOUR ACCOUNT</span>
                   <h2>My Profile</h2>
-
-                  <p>
-                    Manage your registered service provider information.
-                  </p>
+                  <p>Manage your registered service provider information.</p>
                 </div>
 
                 {!isEditingProfile && (
@@ -970,20 +1008,15 @@ function ServiceProviderDashboard({ onLogout }) {
                     ✎ Edit Profile
                   </button>
                 )}
-
               </div>
 
               {profileError && (
-                <div className="provider-error">
-                  {profileError}
-                </div>
+                <div className="provider-error">{profileError}</div>
               )}
 
               {!isEditingProfile ? (
-
                 <>
                   <div className="provider-profile-photo-section">
-
                     <div className="provider-profile-photo">
                       {user?.profilePicture ? (
                         <img
@@ -1001,11 +1034,9 @@ function ServiceProviderDashboard({ onLogout }) {
                       <h3>{user?.fullName || "Service Provider"}</h3>
                       <p>Service Provider</p>
                     </div>
-
                   </div>
 
                   <div className="provider-profile-grid">
-
                     <div className="provider-profile-item">
                       <p>Name</p>
                       <strong>{user?.fullName || "Not provided"}</strong>
@@ -1052,25 +1083,16 @@ function ServiceProviderDashboard({ onLogout }) {
 
                     <div className="provider-profile-item">
                       <p>Experience</p>
-                      <strong>
-                        {user?.experienceYears || 0} Years
-                      </strong>
+                      <strong>{user?.experienceYears || 0} Years</strong>
                     </div>
-
                   </div>
-
                 </>
-
               ) : (
-
                 <form
                   className="provider-edit-profile-form"
                   onSubmit={saveProfileChanges}
                 >
-
-                  {/* PROFILE PHOTO */}
                   <div className="provider-edit-photo-section">
-
                     <div className="provider-edit-photo">
                       {profilePicturePreview ? (
                         <img
@@ -1086,15 +1108,10 @@ function ServiceProviderDashboard({ onLogout }) {
 
                     <div>
                       <h3>Profile Picture</h3>
-
-                      <p>
-                        Upload a clear picture for your service provider profile.
-                      </p>
+                      <p>Upload a clear picture for your profile.</p>
 
                       <label className="provider-btn provider-upload-btn">
-                        {pictureUploading
-                          ? "Uploading..."
-                          : "↑ Upload Picture"}
+                        {pictureUploading ? "Uploading..." : "↑ Upload Picture"}
 
                         <input
                           type="file"
@@ -1107,17 +1124,11 @@ function ServiceProviderDashboard({ onLogout }) {
 
                       <small>Maximum image size: 5 MB</small>
                     </div>
-
                   </div>
 
-                  {/* PERSONAL INFORMATION */}
                   <div className="provider-edit-form-grid">
-
                     <div className="provider-form-field">
-                      <label htmlFor="providerFullName">
-                        Full Name
-                      </label>
-
+                      <label htmlFor="providerFullName">Full Name</label>
                       <input
                         id="providerFullName"
                         type="text"
@@ -1130,21 +1141,16 @@ function ServiceProviderDashboard({ onLogout }) {
 
                     <div className="provider-form-field">
                       <label>Email Address</label>
-
                       <input
                         type="email"
                         value={user?.email || ""}
                         disabled
                       />
-
                       <small>Email cannot be changed here.</small>
                     </div>
 
                     <div className="provider-form-field">
-                      <label htmlFor="providerPhone">
-                        Phone Number
-                      </label>
-
+                      <label htmlFor="providerPhone">Phone Number</label>
                       <input
                         id="providerPhone"
                         type="tel"
@@ -1156,10 +1162,7 @@ function ServiceProviderDashboard({ onLogout }) {
                     </div>
 
                     <div className="provider-form-field">
-                      <label htmlFor="providerArea">
-                        Service Area
-                      </label>
-
+                      <label htmlFor="providerArea">Service Area</label>
                       <input
                         id="providerArea"
                         type="text"
@@ -1170,17 +1173,11 @@ function ServiceProviderDashboard({ onLogout }) {
                       />
                     </div>
 
-                    {/* SERVICE CATEGORIES */}
                     <div className="provider-form-field provider-full-width">
-
                       <label>My Service Categories</label>
-
-                      <p>
-                        Select all services that you provide.
-                      </p>
+                      <p>Select all services that you provide.</p>
 
                       <div className="provider-category-options">
-
                         {SERVICE_CATEGORIES.map((category) => (
                           <label
                             className={`provider-category-option ${
@@ -1190,7 +1187,6 @@ function ServiceProviderDashboard({ onLogout }) {
                             }`}
                             key={category}
                           >
-
                             <input
                               type="checkbox"
                               checked={profileForm.serviceCategories.includes(
@@ -1198,19 +1194,13 @@ function ServiceProviderDashboard({ onLogout }) {
                               )}
                               onChange={() => handleCategoryToggle(category)}
                             />
-
                             <span>{formatCategory(category)}</span>
-
                           </label>
                         ))}
-
                       </div>
-
                     </div>
 
-                    {/* DESCRIPTION */}
                     <div className="provider-form-field provider-full-width">
-
                       <label htmlFor="providerDescription">
                         Service Description
                       </label>
@@ -1228,12 +1218,9 @@ function ServiceProviderDashboard({ onLogout }) {
                       <small>
                         {profileForm.serviceDescription.length}/2000 characters
                       </small>
-
                     </div>
 
-                    {/* PRICE */}
                     <div className="provider-form-field">
-
                       <label htmlFor="providerCharges">
                         Starting Price (PKR)
                       </label>
@@ -1247,17 +1234,9 @@ function ServiceProviderDashboard({ onLogout }) {
                         value={profileForm.serviceCharges}
                         onChange={handleProfileChange}
                       />
-
-                      <small>
-                        This is your default starting price.
-                        You can offer a different price for each request.
-                      </small>
-
                     </div>
 
-                    {/* EXPERIENCE */}
                     <div className="provider-form-field">
-
                       <label htmlFor="providerExperience">
                         Experience (Years)
                       </label>
@@ -1272,14 +1251,10 @@ function ServiceProviderDashboard({ onLogout }) {
                         value={profileForm.experienceYears}
                         onChange={handleProfileChange}
                       />
-
                     </div>
-
                   </div>
 
-                  {/* FORM BUTTONS */}
                   <div className="provider-edit-actions">
-
                     <button
                       type="button"
                       className="provider-btn reject"
@@ -1294,35 +1269,22 @@ function ServiceProviderDashboard({ onLogout }) {
                       className="provider-btn"
                       disabled={profileSaving || pictureUploading}
                     >
-                      {profileSaving
-                        ? "Saving Changes..."
-                        : "✓ Save Changes"}
+                      {profileSaving ? "Saving Changes..." : "✓ Save Changes"}
                     </button>
-
                   </div>
-
                 </form>
-
               )}
-
             </section>
           )}
 
-          {/* EARNINGS & PAYMENTS */}
+          {/* EARNINGS */}
           {activeSection === "earnings" && (
             <section className="provider-section">
-
               <div className="provider-section-heading">
                 <div>
-                  <span className="provider-eyebrow">
-                    FINANCIAL OVERVIEW
-                  </span>
-
+                  <span className="provider-eyebrow">FINANCIAL OVERVIEW</span>
                   <h2>Earnings & Payments</h2>
-
-                  <p>
-                    Track your service payments and earnings summary.
-                  </p>
+                  <p>Track your service payments and earnings summary.</p>
                 </div>
 
                 <button
@@ -1335,13 +1297,10 @@ function ServiceProviderDashboard({ onLogout }) {
               </div>
 
               {earningsError && (
-                <div className="provider-error">
-                  {earningsError}
-                </div>
+                <div className="provider-error">{earningsError}</div>
               )}
 
               <div className="provider-summary provider-earnings-summary">
-
                 <div className="provider-summary-card">
                   <p>Total Earnings</p>
                   <h2>{formatMoney(paymentSummary.totalEarnings)}</h2>
@@ -1371,31 +1330,23 @@ function ServiceProviderDashboard({ onLogout }) {
                   <p>Refunded Amount</p>
                   <h2>{formatMoney(paymentSummary.refundedAmount)}</h2>
                 </div>
-
               </div>
 
               <div className="provider-payment-note">
-                <strong>Note:</strong> Total Earnings represents
-                successful payments recorded by RIHAVO. It does not
-                necessarily mean that the amount has been transferred
-                to your bank account.
+                <strong>Note:</strong> Total Earnings represents successful
+                payments recorded by RIHAVO. It does not necessarily mean
+                that the amount has been transferred to your bank account.
               </div>
-
             </section>
           )}
 
           {/* PAYMENT HISTORY */}
           {activeSection === "history" && (
             <section className="provider-section">
-
               <div className="provider-section-heading">
                 <div>
-                  <span className="provider-eyebrow">
-                    TRANSACTION RECORDS
-                  </span>
-
+                  <span className="provider-eyebrow">TRANSACTION RECORDS</span>
                   <h2>Payment History</h2>
-
                   <p>
                     Total Records: {earningsData.pagination.totalPayments}
                   </p>
@@ -1411,9 +1362,7 @@ function ServiceProviderDashboard({ onLogout }) {
               </div>
 
               {earningsError && (
-                <div className="provider-error">
-                  {earningsError}
-                </div>
+                <div className="provider-error">{earningsError}</div>
               )}
 
               {earningsLoading ? (
@@ -1423,30 +1372,23 @@ function ServiceProviderDashboard({ onLogout }) {
               ) : earningsData.payments.length === 0 ? (
                 <div className="provider-empty">
                   <h3>No Payment Records Yet</h3>
-
                   <p>
-                    Your service payment records will appear here
-                    when students make payments.
+                    Your service payment records will appear here when
+                    students make payments.
                   </p>
                 </div>
               ) : (
                 <div className="provider-payment-list">
-
                   {earningsData.payments.map((payment) => (
-
                     <article
                       className="provider-payment-card"
                       key={payment._id}
                     >
-
                       <div className="provider-payment-top">
-
                         <div>
                           <h3>
-                            {payment.serviceRequest?.title ||
-                              "Service Payment"}
+                            {payment.serviceRequest?.title || "Service Payment"}
                           </h3>
-
                           <small>
                             {formatCategory(
                               payment.serviceRequest?.serviceCategory ||
@@ -1462,11 +1404,9 @@ function ServiceProviderDashboard({ onLogout }) {
                         >
                           {formatPaymentStatus(payment.status)}
                         </span>
-
                       </div>
 
                       <div className="provider-payment-details">
-
                         <p>
                           <strong>Student:</strong>{" "}
                           {payment.student?.name ||
@@ -1498,7 +1438,6 @@ function ServiceProviderDashboard({ onLogout }) {
                           <strong>Payment Date:</strong>{" "}
                           {formatDate(payment.paidAt || payment.createdAt)}
                         </p>
-
                       </div>
 
                       {payment.failureReason && (
@@ -1507,32 +1446,21 @@ function ServiceProviderDashboard({ onLogout }) {
                           {payment.failureReason}
                         </p>
                       )}
-
                     </article>
-
                   ))}
-
                 </div>
               )}
-
             </section>
           )}
 
-          {/* RATINGS AND REVIEWS */}
+          {/* REVIEWS */}
           {activeSection === "reviews" && (
             <section className="provider-section">
-
               <div className="provider-section-heading">
                 <div>
-                  <span className="provider-eyebrow">
-                    CUSTOMER FEEDBACK
-                  </span>
-
+                  <span className="provider-eyebrow">CUSTOMER FEEDBACK</span>
                   <h2>My Ratings & Reviews</h2>
-
-                  <p>
-                    See what students say about your services.
-                  </p>
+                  <p>See what students say about your services.</p>
                 </div>
 
                 <button
@@ -1545,46 +1473,33 @@ function ServiceProviderDashboard({ onLogout }) {
               </div>
 
               {reviewError && (
-                <div className="provider-error">
-                  {reviewError}
-                </div>
+                <div className="provider-error">{reviewError}</div>
               )}
 
               <div className="provider-rating-box">
-
                 <div className="provider-rating-number">
                   ⭐ {Number(reviewData.averageRating).toFixed(1)} / 5
                 </div>
 
                 <div className="provider-stars">
-
                   {"★".repeat(
                     Math.min(
                       5,
-                      Math.max(
-                        0,
-                        Math.round(Number(reviewData.averageRating))
-                      )
+                      Math.max(0, Math.round(Number(reviewData.averageRating)))
                     )
                   )}
-
                   {"☆".repeat(
                     5 -
                     Math.min(
                       5,
-                      Math.max(
-                        0,
-                        Math.round(Number(reviewData.averageRating))
-                      )
+                      Math.max(0, Math.round(Number(reviewData.averageRating)))
                     )
                   )}
-
                 </div>
 
                 <strong>
                   {reviewData.totalReviews} Customer Reviews
                 </strong>
-
               </div>
 
               {loading ? (
@@ -1592,7 +1507,6 @@ function ServiceProviderDashboard({ onLogout }) {
               ) : reviewData.reviews.length === 0 ? (
                 <div className="provider-empty">
                   <h3>No Reviews Yet</h3>
-
                   <p>
                     Student reviews will appear here after completed services.
                   </p>
@@ -1603,28 +1517,16 @@ function ServiceProviderDashboard({ onLogout }) {
                     className="provider-review-card"
                     key={review._id}
                   >
-
-                    <h4>
-                      {review.student?.fullName || "Student"}
-                    </h4>
+                    <h4>{review.student?.fullName || "Student"}</h4>
 
                     <div className="provider-stars">
-
                       {"★".repeat(
-                        Math.min(
-                          5,
-                          Math.max(0, Number(review.rating) || 0)
-                        )
+                        Math.min(5, Math.max(0, Number(review.rating) || 0))
                       )}
-
                       {"☆".repeat(
                         5 -
-                        Math.min(
-                          5,
-                          Math.max(0, Number(review.rating) || 0)
-                        )
+                        Math.min(5, Math.max(0, Number(review.rating) || 0))
                       )}
-
                     </div>
 
                     <p>
@@ -1637,28 +1539,21 @@ function ServiceProviderDashboard({ onLogout }) {
                     </p>
 
                     <small>{formatDate(review.createdAt)}</small>
-
                   </article>
                 ))
               )}
-
             </section>
           )}
 
-          {/* AVAILABLE REQUESTS */}
+          {/* AVAILABLE REQUESTS AND QUOTATION FORM */}
           {activeSection === "available" && (
             <section className="provider-section">
-
               <div className="provider-section-heading">
                 <div>
-                  <span className="provider-eyebrow">
-                    NEW OPPORTUNITIES
-                  </span>
-
+                  <span className="provider-eyebrow">NEW OPPORTUNITIES</span>
                   <h2>Available Service Requests</h2>
-
                   <p>
-                    Accept or reject requests matching your services.
+                    Review student requests and submit your service quotation.
                   </p>
                 </div>
 
@@ -1672,9 +1567,7 @@ function ServiceProviderDashboard({ onLogout }) {
               </div>
 
               {availableError && (
-                <div className="provider-error">
-                  {availableError}
-                </div>
+                <div className="provider-error">{availableError}</div>
               )}
 
               {loading ? (
@@ -1682,136 +1575,357 @@ function ServiceProviderDashboard({ onLogout }) {
               ) : availableRequests.length === 0 ? (
                 <div className="provider-empty">
                   <h3>No Available Requests</h3>
-
                   <p>
                     New matching service requests will appear here.
                   </p>
                 </div>
               ) : (
-                availableRequests.map((request) => (
-                  <article
-                    className="provider-request-card"
-                    key={request._id}
-                  >
+                availableRequests.map((request) => {
+                  const form = quotationForms[request._id] || {};
 
-                    <div className="provider-request-top">
-                      <h3>{request.title}</h3>
+                  return (
+                    <article
+                      className="provider-request-card"
+                      key={request._id}
+                    >
+                      <div className="provider-request-top">
+                        <h3>{request.title}</h3>
+                        <span className="provider-status">Pending</span>
+                      </div>
 
-                      <span className="provider-status">
-                        Pending
-                      </span>
-                    </div>
+                      <div className="provider-request-details">
+                        <p>
+                          <strong>Student:</strong>{" "}
+                          {request.student?.fullName || "Student"}
+                        </p>
 
-                    <div className="provider-request-details">
+                        <p>
+                          <strong>Student Phone:</strong>{" "}
+                          {request.student?.phone || "Not provided"}
+                        </p>
 
-                      <p>
-                        <strong>Student:</strong>{" "}
-                        {request.student?.fullName || "Student"}
-                      </p>
+                        <p>
+                          <strong>Category:</strong>{" "}
+                          {formatCategory(
+                            request.serviceCategory || request.category
+                          )}
+                        </p>
 
-                      <p>
-                        <strong>Student Phone:</strong>{" "}
-                        {request.student?.phone || "Not provided"}
-                      </p>
+                        <p>
+                          <strong>Description:</strong>{" "}
+                          {request.description}
+                        </p>
 
-                      <p>
-                        <strong>Category:</strong>{" "}
-                        {formatCategory(request.serviceCategory)}
-                      </p>
+                        <p>
+                          <strong>Service Area:</strong>{" "}
+                          {request.serviceArea}
+                        </p>
 
-                      <p>
-                        <strong>Description:</strong>{" "}
-                        {request.description}
-                      </p>
+                        <p>
+                          <strong>Address:</strong>{" "}
+                          {request.serviceAddress}
+                        </p>
 
-                      <p>
-                        <strong>Service Area:</strong>{" "}
-                        {request.serviceArea}
-                      </p>
+                        <p>
+                          <strong>Contact:</strong>{" "}
+                          {request.contactNumber}
+                        </p>
 
-                      <p>
-                        <strong>Address:</strong>{" "}
-                        {request.serviceAddress}
-                      </p>
+                        <p>
+                          <strong>Preferred Date:</strong>{" "}
+                          {formatDate(request.preferredDate)}
+                        </p>
+                      </div>
 
-                      <p>
-                        <strong>Contact:</strong>{" "}
-                        {request.contactNumber}
-                      </p>
+                      <div className="provider-action-area provider-quotation-form">
+                        <h3>Submit Your Quotation</h3>
 
-                      <p>
-                        <strong>Preferred Date:</strong>{" "}
-                        {formatDate(request.preferredDate)}
-                      </p>
+                        <p>
+                          Enter your estimated service price and charges.
+                          The student will review your quotation.
+                        </p>
 
-                    </div>
+                        <div className="provider-quotation-grid">
+                          <div>
+                            <label>Service Price (PKR) *</label>
+                            <input
+                              type="number"
+                              min="1"
+                              step="1"
+                              placeholder="Total quotation price"
+                              value={form.price ?? ""}
+                              onChange={(e) =>
+                                handleQuotationChange(
+                                  request._id,
+                                  "price",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </div>
 
-                    <div className="provider-action-area">
+                          <div>
+                            <label>Labour Charges (PKR)</label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              placeholder="Labour charges"
+                              value={form.labourCharges ?? ""}
+                              onChange={(e) =>
+                                handleQuotationChange(
+                                  request._id,
+                                  "labourCharges",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </div>
 
-                      <label>
-                        <strong>Your Service Charges (PKR)</strong>
-                      </label>
+                          <div>
+                            <label>Material Charges (PKR)</label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              placeholder="Material charges"
+                              value={form.materialCharges ?? ""}
+                              onChange={(e) =>
+                                handleQuotationChange(
+                                  request._id,
+                                  "materialCharges",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </div>
 
-                      <br />
+                          <div>
+                            <label>Estimated Completion Time *</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. 2 hours or 1 day"
+                              value={form.estimatedTime ?? ""}
+                              onChange={(e) =>
+                                handleQuotationChange(
+                                  request._id,
+                                  "estimatedTime",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </div>
 
-                      <input
-                        type="number"
-                        min="0"
-                        placeholder="Enter your charges"
-                        value={charges[request._id] ?? ""}
-                        onChange={(e) =>
-                          handleChargesChange(
-                            request._id,
-                            e.target.value
-                          )
-                        }
-                      />
-
-                      <div>
+                          <div className="provider-quotation-full-width">
+                            <label>Additional Details</label>
+                            <textarea
+                              rows="3"
+                              maxLength="1000"
+                              placeholder="Explain your work, included services or other details..."
+                              value={form.details ?? ""}
+                              onChange={(e) =>
+                                handleQuotationChange(
+                                  request._id,
+                                  "details",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
 
                         <button
                           className="provider-btn"
-                          onClick={() => respondToRequest(request, "accept")}
+                          onClick={() => submitQuotation(request)}
                           disabled={actionLoading === request._id}
                         >
                           {actionLoading === request._id
-                            ? "Processing..."
-                            : "Accept Request"}
+                            ? "Submitting..."
+                            : "✓ Submit Quotation"}
                         </button>
-
-                        <button
-                          className="provider-btn reject"
-                          onClick={() => respondToRequest(request, "reject")}
-                          disabled={actionLoading === request._id}
-                        >
-                          Reject
-                        </button>
-
                       </div>
+                    </article>
+                  );
+                })
+              )}
+            </section>
+          )}
 
-                    </div>
+          {/* MY QUOTATIONS */}
+          {activeSection === "quotations" && (
+            <section className="provider-section">
+              <div className="provider-section-heading">
+                <div>
+                  <span className="provider-eyebrow">YOUR PRICE OFFERS</span>
+                  <h2>My Quotations</h2>
+                  <p>
+                    Track quotations you have submitted to students.
+                  </p>
+                </div>
 
-                  </article>
-                ))
+                <button
+                  className="provider-btn refresh"
+                  onClick={loadDashboard}
+                  disabled={loading}
+                >
+                  ↻ Refresh
+                </button>
+              </div>
+
+              {quotationsError && (
+                <div className="provider-error">{quotationsError}</div>
               )}
 
+              {loading ? (
+                <div className="provider-empty">
+                  Loading your quotations...
+                </div>
+              ) : myQuotations.length === 0 ? (
+                <div className="provider-empty">
+                  <h3>No Quotations Yet</h3>
+                  <p>
+                    Your submitted quotations will appear here.
+                    Visit Available Requests to submit your first quotation.
+                  </p>
+
+                  <button
+                    className="provider-btn"
+                    onClick={() => handleNavigation("available")}
+                  >
+                    View Available Requests
+                  </button>
+                </div>
+              ) : (
+                <div className="provider-quotation-list">
+                  {myQuotations.map((item, index) => {
+                    const request = getQuotationRequest(item);
+                    const quotation = getQuotationDetails(item);
+                    const status = getQuotationStatus(item);
+
+                    const quotationId =
+                      quotation._id || item.quotationId || item._id;
+
+                    const student =
+                      item.student ||
+                      request.student ||
+                      {};
+
+                    return (
+                      <article
+                        className="provider-request-card provider-quotation-card"
+                        key={quotationId || index}
+                      >
+                        <div className="provider-request-top">
+                          <h3>{request.title || "Service Request"}</h3>
+
+                          <span
+                            className={`provider-status ${status}`}
+                          >
+                            {formatCategory(status)}
+                          </span>
+                        </div>
+
+                        <div className="provider-request-details">
+                          <p>
+                            <strong>Student:</strong>{" "}
+                            {student.fullName || student.name || "Student"}
+                          </p>
+
+                          <p>
+                            <strong>Category:</strong>{" "}
+                            {formatCategory(
+                              request.serviceCategory || request.category
+                            )}
+                          </p>
+
+                          <p>
+                            <strong>Service Area:</strong>{" "}
+                            {request.serviceArea || "Not available"}
+                          </p>
+
+                          <p>
+                            <strong>Quotation Price:</strong>{" "}
+                            {formatMoney(quotation.price)}
+                          </p>
+
+                          <p>
+                            <strong>Labour Charges:</strong>{" "}
+                            {formatMoney(quotation.labourCharges)}
+                          </p>
+
+                          <p>
+                            <strong>Material Charges:</strong>{" "}
+                            {formatMoney(quotation.materialCharges)}
+                          </p>
+
+                          <p>
+                            <strong>Estimated Time:</strong>{" "}
+                            {quotation.estimatedTime || "Not provided"}
+                          </p>
+
+                          <p>
+                            <strong>Submitted Date:</strong>{" "}
+                            {formatDate(
+                              quotation.submittedAt || quotation.createdAt
+                            )}
+                          </p>
+                        </div>
+
+                        {quotation.details && (
+                          <div className="provider-quotation-details">
+                            <strong>Additional Details:</strong>
+                            <p>{quotation.details}</p>
+                          </div>
+                        )}
+
+                        {status === "pending" && (
+                          <div className="provider-action-area">
+                            <button
+                              className="provider-btn reject"
+                              onClick={() => withdrawQuotation(item)}
+                              disabled={actionLoading === quotationId}
+                            >
+                              {actionLoading === quotationId
+                                ? "Withdrawing..."
+                                : "Withdraw Quotation"}
+                            </button>
+                          </div>
+                        )}
+
+                        {status === "accepted" && (
+                          <p className="provider-completed-message">
+                            ✓ Your quotation has been accepted by the student.
+                          </p>
+                        )}
+
+                        {status === "rejected" && (
+                          <p className="provider-payment-failure">
+                            This quotation was not selected.
+                          </p>
+                        )}
+
+                        {status === "withdrawn" && (
+                          <p className="provider-payment-failure">
+                            You withdrew this quotation.
+                          </p>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           )}
 
           {/* MY SERVICE REQUESTS */}
           {activeSection === "requests" && (
             <section className="provider-section">
-
               <div className="provider-section-heading">
                 <div>
-                  <span className="provider-eyebrow">
-                    YOUR WORK
-                  </span>
-
+                  <span className="provider-eyebrow">YOUR WORK</span>
                   <h2>My Service Requests</h2>
-
                   <p>
-                    Manage the requests you have accepted.
+                    Manage the service requests assigned to you.
                   </p>
                 </div>
 
@@ -1825,9 +1939,7 @@ function ServiceProviderDashboard({ onLogout }) {
               </div>
 
               {myRequestsError && (
-                <div className="provider-error">
-                  {myRequestsError}
-                </div>
+                <div className="provider-error">{myRequestsError}</div>
               )}
 
               {loading ? (
@@ -1835,9 +1947,9 @@ function ServiceProviderDashboard({ onLogout }) {
               ) : myRequests.length === 0 ? (
                 <div className="provider-empty">
                   <h3>No Assigned Requests</h3>
-
                   <p>
-                    Your accepted requests will appear here.
+                    When a student accepts your quotation, the request
+                    will appear here.
                   </p>
                 </div>
               ) : (
@@ -1846,19 +1958,15 @@ function ServiceProviderDashboard({ onLogout }) {
                     className="provider-request-card"
                     key={request._id}
                   >
-
                     <div className="provider-request-top">
-
                       <h3>{request.title}</h3>
 
                       <span className={`provider-status ${request.status}`}>
                         {formatCategory(request.status)}
                       </span>
-
                     </div>
 
                     <div className="provider-request-details">
-
                       <p>
                         <strong>Student:</strong>{" "}
                         {request.student?.fullName || "Student"}
@@ -1896,11 +2004,9 @@ function ServiceProviderDashboard({ onLogout }) {
                           ? formatMoney(request.agreedCharges)
                           : "Not agreed"}
                       </p>
-
                     </div>
 
                     <div className="provider-action-area">
-
                       {request.status === "accepted" && (
                         <button
                           className="provider-btn"
@@ -1937,31 +2043,21 @@ function ServiceProviderDashboard({ onLogout }) {
                           {request.providerResponse}
                         </p>
                       )}
-
                     </div>
-
                   </article>
                 ))
               )}
-
             </section>
           )}
 
           {/* FOOTER */}
           <footer className="provider-footer">
             <h2>RIHAVO.</h2>
-
             <p>Find Your Place. Live Your Way.</p>
-
-            <small>
-              © 2026 RIHAVO. All rights reserved.
-            </small>
+            <small>© 2026 RIHAVO. All rights reserved.</small>
           </footer>
-
         </main>
-
       </div>
-
     </div>
   );
 }
