@@ -51,14 +51,24 @@ const protect = async (req, res, next) => {
         });
     }
 };
-
 // Authorize Roles
 const authorizeRoles = (...roles) => {
     return (req, res, next) => {
+
+        console.log("========== ROLE DEBUG ==========");
+        console.log("User ID:", req.user?._id);
+        console.log("User Role:", req.user?.role);
+        console.log("Allowed Roles:", roles);
+        console.log("================================");
+
         if (!req.user || !roles.includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
-                message: "You are not authorized."
+                message: "You are not authorized.",
+                debug: {
+                    actualRole: req.user?.role || "No role found",
+                    allowedRoles: roles
+                }
             });
         }
 
